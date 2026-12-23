@@ -127,10 +127,16 @@ class NoteTemplatesController < ApplicationController
   private
 
   def find_object
-    # only templates of the project the permission was checked on
+    # only templates of the project the permission was checked on, and that the list shows
     @note_template = NoteTemplate.find_by!(id: params[:id], project_id: @project.id)
+    raise ActiveRecord::RecordNotFound unless @note_template.loadable?(user_id: User.current.id)
   rescue ActiveRecord::RecordNotFound
     render_404
+  end
+
+  # the list when the saved visibility leaves the user out
+  def location_after_save
+    template.loadable?(user_id: User.current.id) ? super : { action: 'index', project_id: @project }
   end
 
   def template_params

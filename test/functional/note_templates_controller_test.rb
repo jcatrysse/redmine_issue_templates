@@ -131,6 +131,72 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
     assert NoteTemplate.exists?(template.id)
   end
 
+  # For jsmith (role 1): 5 is personal of dlopper, 3 is for role 2.
+  def test_show_requires_the_template_to_be_visible
+    [5, 3].each do |id|
+      get :show, params: { project_id: 1, id: id }
+      assert_response :not_found
+    end
+
+    [1, 2, 4].each do |id|
+      get :show, params: { project_id: 1, id: id }
+      assert_response :success
+    end
+  end
+
+  def test_update_requires_the_template_to_be_visible
+    Role.find(1).add_permission! :edit_issue_templates
+    [5, 3].each do |id|
+      put :update, params: { project_id: 1, id: id, note_template: { description: 'Changed' } }
+      assert_response :not_found
+      assert_not_equal 'Changed', NoteTemplate.find(id).description
+    end
+
+    put :update, params: { project_id: 1, id: 1, note_template: { description: 'Changed' } }
+    assert_redirected_to '/projects/ecookbook/note_templates/1'
+    assert_equal 'Changed', NoteTemplate.find(1).description
+  end
+
+  def test_destroy_requires_the_template_to_be_visible
+    Role.find(1).add_permission! :edit_issue_templates
+    NoteTemplate.where(id: [1, 3, 5]).update_all(enabled: false)
+    [5, 3].each do |id|
+      delete :destroy, params: { project_id: 1, id: id }
+      assert_response :not_found
+      assert NoteTemplate.exists?(id)
+    end
+
+    delete :destroy, params: { project_id: 1, id: 1 }
+    assert_redirected_to '/projects/ecookbook/note_templates'
+    assert_not NoteTemplate.exists?(1)
+  end
+
+  def test_only_an_admin_can_manage_a_personal_template_of_another_user
+    Role.find(1).add_permission! :edit_issue_templates
+    get :show, params: { project_id: 1, id: 5 }
+    assert_response :not_found
+
+    @request.session[:user_id] = 1
+    get :show, params: { project_id: 1, id: 5 }
+    assert_response :success
+    put :update, params: { project_id: 1, id: 5, note_template: { enabled: '0' } }
+    assert_redirected_to '/projects/ecookbook/note_templates/5'
+    delete :destroy, params: { project_id: 1, id: 5 }
+    assert_not NoteTemplate.exists?(5)
+  end
+
+  def test_saving_a_template_for_a_role_the_user_does_not_have_goes_to_the_list
+    Role.find(1).add_permission! :edit_issue_templates
+    attributes = { name: 'For developers', description: 'Text', tracker_id: 1, visibility: 'roles', role_ids: [2] }
+    post :create, params: { project_id: 1, note_template: attributes }
+    assert_redirected_to '/projects/ecookbook/note_templates'
+    assert_equal [2], NoteTemplate.find_by!(name: 'For developers').roles.ids
+
+    put :update, params: { project_id: 1, id: 2, note_template: { visibility: 'roles', role_ids: [2] } }
+    assert_redirected_to '/projects/ecookbook/note_templates'
+    assert_equal [2], NoteTemplate.find(2).roles.ids
+  end
+
   def test_load_refuses_a_template_of_a_project_without_permission
     # Project 2 is private; jsmith's role there (Developer) has no template permission.
     template = NoteTemplate.create!(project_id: 2, tracker_id: 1, author_id: 1, name: 'Private note template',

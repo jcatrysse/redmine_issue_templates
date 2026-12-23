@@ -32,7 +32,7 @@ module ProjectTemplatesCommon
     respond_to do |format|
       format.html do
         flash[:notice] = l(message)
-        redirect_to action: 'show', id: template.id, project_id: @project
+        redirect_to location_after_save
       end
       format.js { head 200 }
     end
@@ -54,6 +54,10 @@ module ProjectTemplatesCommon
 
   def template
     raise NotImplementedError, "You must implement #{self.class}##{__method__}"
+  end
+
+  def location_after_save
+    { action: 'show', id: template.id, project_id: @project }
   end
 
   def find_user
