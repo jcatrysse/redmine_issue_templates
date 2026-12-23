@@ -27,7 +27,8 @@ class NoteTemplatesController < ApplicationController
                locals: { apply_all_projects: apply_all_projects?, tracker_ids: tracker_ids }
       end
       format.api do
-        render locals: { note_templates: note_templates }
+        visible_templates = note_templates.select { |template| template.loadable?(user_id: User.current.id) }
+        render locals: { note_templates: visible_templates }
       end
     end
   end

@@ -160,6 +160,18 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
     assert_equal Tracker.find(1).name, template['tracker_name']
   end
 
+  def test_index_api_lists_the_note_templates_the_user_can_see
+    Role.find(2).add_permission! :show_issue_templates
+    # 1 and 5 are personal (jsmith, dlopper), 2 is for the roles 1 and 2, 3 for role 2, 4 is open
+    { 1 => [1, 2, 3, 4, 5], 2 => [1, 2, 4], 3 => [2, 3, 4, 5] }.each do |user_id, visible_ids|
+      @request.session[:user_id] = nil
+      @request.headers['X-Redmine-API-Key'] = User.find(user_id).api_key
+      with_settings(rest_api_enabled: '1') { get :index, params: { project_id: 1, format: 'json' } }
+      assert_response :success
+      assert_equal visible_ids, JSON.parse(response.body)['note_templates'].map { |t| t['id'] }.sort
+    end
+  end
+
   def test_load_global_note_template_requires_it_to_be_offered_in_the_project
     template = GlobalNoteTemplate.find(1) # open, assigned to no project
     params = { note_template: { note_template_id: 1, template_type: 'global', project_id: 1 } }
