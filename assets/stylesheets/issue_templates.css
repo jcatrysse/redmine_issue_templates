@@ -220,17 +220,25 @@ a.icon.icon-del[disabled=disabled] {
 /*------------ for responsive -----------------*/
 
 @media (max-width: 899px) {
-    #orphaned_templates>table>thead>tr>th.hideable {
+    /* the second column is the name of the template */
+    #orphaned_templates>table>thead>tr>th.hideable:not(:nth-child(2)) {
         display: none;
     }
-    #orphaned_templates>table>tbody>tr>td.hideable {
+    #orphaned_templates>table>tbody>tr>td.hideable:not(:nth-child(2)) {
         display: none;
     }
-    #content>div.template_box>table>thead>tr>th.hideable {
+    #content>div.template_box>table>thead>tr>th.hideable:not(:nth-child(2)) {
         display: none;
     }
-    #content>div.template_box>table>tbody>tr>td.hideable {
+    #content>div.template_box>table>tbody>tr>td.hideable:not(:nth-child(2)) {
         display: none;
+    }
+    #content>div.template_box>table>thead>tr>th,
+    #content>div.template_box>table>tbody>tr>td.template_title {
+        white-space: normal;
+    }
+    div.template_links {
+        flex-wrap: wrap;
     }
     #fields_setting_display_area {
         margin-left: 0;
