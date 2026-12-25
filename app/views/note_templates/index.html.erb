@@ -143,10 +143,10 @@
                </td>
 
               <td class='hideable template_title'>
-                <%= link_to h(note_template.name),
-                            { controller: 'global_note_templates',
-                              id: note_template.id, action: 'show' },
-                            { title: "#{html_escape(note_template.memo)}" } %>
+                <%= link_to_if User.current.admin?, note_template.name,
+                               { controller: 'global_note_templates',
+                                 id: note_template.id, action: 'show' },
+                               { title: note_template.memo } %>
               </td>
               <td>
                 <div class='template_tooltip_wrapper'>

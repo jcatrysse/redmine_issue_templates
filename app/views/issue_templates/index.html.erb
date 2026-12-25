@@ -207,10 +207,10 @@
                </td>
 
               <td class='hideable template_title'>
-                <%= link_to h(issue_template.title),
-                            { controller: 'global_issue_templates',
-                              id: issue_template.id, action: 'show' },
-                            { title: "#{html_escape(issue_template.note)}" } %>
+                <%= link_to_if User.current.admin?, issue_template.title,
+                               { controller: 'global_issue_templates',
+                                 id: issue_template.id, action: 'show' },
+                               { title: issue_template.note } %>
               </td>
               <td>
                 <div class='template_tooltip_wrapper'>

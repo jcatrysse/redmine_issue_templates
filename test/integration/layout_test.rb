@@ -72,4 +72,39 @@ class LayoutTest < Redmine::IntegrationTest
       assert_match(/icons: \{"help":"\\u003csvg/, response.body)
     end
   end
+
+  def test_global_template_pages_belong_to_the_administration
+    log_user('admin', 'admin')
+
+    %w[/global_issue_templates /global_issue_templates/new /global_note_templates /global_note_templates/new].each do |path|
+      get path
+      assert_response :success
+      assert_select '#sidebar #admin-menu a.selected', { text: 'Global Issue Templates' }, path
+      assert_select '#main-menu a.issues', { count: 0 }, path
+    end
+  end
+
+  def test_global_templates_in_a_project_link_only_for_an_administrator
+    Project.find('ecookbook').enabled_modules.create!(name: 'issue_templates')
+    Role.find(1).add_permission!(:show_issue_templates)
+    GlobalNoteTemplate.create!(name: 'Global note', description: 'Text', tracker_id: 1, author_id: 1, enabled: true,
+                               visibility: 'open', project_ids: [1])
+    pages = { '/projects/ecookbook/issue_templates' => '/global_issue_templates/',
+              '/projects/ecookbook/note_templates' => '/global_note_templates/' }
+
+    log_user('jsmith', 'jsmith')
+    pages.each do |page, link|
+      get page
+      assert_response :success
+      assert_select 'td.template_title', { text: /global/i }, page
+      assert_select "a[href^='#{link}']", { count: 0 }, page
+    end
+
+    reset!
+    log_user('admin', 'admin')
+    pages.each do |page, link|
+      get page
+      assert_select "td.template_title a[href^='#{link}']", { minimum: 1 }, page
+    end
+  end
 end

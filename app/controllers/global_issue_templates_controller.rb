@@ -2,12 +2,13 @@
 
 # noinspection RubocopInspection
 class GlobalIssueTemplatesController < ApplicationController
-  layout 'base'
+  layout 'admin'
+  self.main_menu = false
   helper :issues
   helper :issue_templates
   include IssueTemplatesHelper
   include IssueTemplatesCommon
-  menu_item :issues
+  menu_item :redmine_issue_templates
   before_action :find_object, only: %i[show edit update destroy]
   before_action :find_project, only: %i[edit update]
   before_action :require_admin, except: %i[preview]

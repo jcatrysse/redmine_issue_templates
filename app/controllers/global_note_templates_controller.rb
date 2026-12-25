@@ -2,10 +2,11 @@
 
 # noinspection RubocopInspection
 class GlobalNoteTemplatesController < ApplicationController
-  layout 'base'
+  layout 'admin'
+  self.main_menu = false
   helper :issues
   helper :issue_templates
-  menu_item :issues
+  menu_item :redmine_issue_templates
 
   before_action :find_object, only: %i[show update destroy]
   before_action :find_project, only: %i[update]
