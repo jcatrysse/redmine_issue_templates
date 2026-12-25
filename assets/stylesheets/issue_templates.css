@@ -1,20 +1,20 @@
 fieldset.issue {
     padding-top: 5px;
     padding-bottom: 5px;
-    background-color: #F6F6F6;
+    background-color: var(--oc-gray-0, #F6F6F6);
     margin-top: 10px;
     margin-bottom: 10px;
 }
 
 div.issue_template {
     margin-left: 100pt;
-    border: .1pt solid #E4E4E4;
+    border: .1pt solid var(--oc-gray-3, #E4E4E4);
     padding: 4pt;
-    background-color: white;
+    background-color: var(--oc-white, white);
 }
 
 .issue_template.help_content {
-    color: #8b0000;
+    color: var(--oc-red-9, #8b0000);
     padding: 6px;
 }
 
@@ -45,13 +45,13 @@ div.issue_template {
 }
 
 option.inherited {
-    background-color: #FCFD8D;
+    background-color: var(--oc-yellow-1, #FCFD8D);
     font-style: oblique;
 }
 
 option.global {
-    background-color: #FCFD8D;
-    color: darkred;
+    background-color: var(--oc-yellow-1, #FCFD8D);
+    color: var(--oc-red-9, darkred);
     font-style: oblique;
 }
 
@@ -74,9 +74,9 @@ option.global {
 .template_box {
     padding: 6px;
     margin-bottom: 10px;
-    color: #505050;
+    color: var(--oc-gray-7, #505050);
     line-height: 1.5em;
-    border: 1px solid #E4E4E4;
+    border: 1px solid var(--oc-gray-3, #E4E4E4);
 }
 
 #issue_template-form textarea {
@@ -84,13 +84,13 @@ option.global {
 }
 
 .box-white {
-    background-color: white;
+    background-color: var(--oc-white, white);
 }
 
 /*--- Tooltip: Use to display template description -----*/
 
 .template_tooltip_wrapper {
-    color: #555;
+    color: var(--oc-gray-7, #555);
     display: inline-block;
 }
 
@@ -104,7 +104,7 @@ option.global {
 
 .template_tooltip_wrapper:hover {
     position: relative;
-    color: #333;
+    color: var(--oc-gray-8, #333);
 }
 
 /* tooltip body */
@@ -116,10 +116,10 @@ option.global {
     top: 12px;
     left: 0;
     font-size: 90%;
-    background-color: #ffffff;
+    background-color: var(--oc-white, #ffffff);
     min-width: 300px;
     padding: 8px 10px 12px;
-    border: 1px solid #CCCCCC;
+    border: 1px solid var(--oc-gray-4, #CCCCCC);
     z-index: 20000;
     word-break: break-all;
     word-wrap: break-word;
@@ -136,7 +136,7 @@ option.global {
 
 table.list.template_list {
   margin: 8px 0;
-  border: 2px solid #e4e4e4;
+  border: 2px solid var(--oc-gray-3, #e4e4e4);
   overflow: visible;
 }
 
@@ -295,7 +295,7 @@ a.icon-help:hover .tooltip-area {
 .popup {
     margin: 100px auto;
     padding: 20px;
-    background: #fff;
+    background: var(--oc-white, #fff);
     border-radius: 5px;
     width: 60%;
     max-width: 860px;
@@ -468,7 +468,7 @@ div.template_link_area label {
 ul.json-list {
     width: 70%;
     padding: 10px;
-    background-color: white;
+    background-color: var(--oc-white, white);
 }
 
 ul.json-list li {
