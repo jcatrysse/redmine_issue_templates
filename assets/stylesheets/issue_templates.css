@@ -299,7 +299,7 @@ a.icon-help:hover .tooltip-area {
     border-radius: 5px;
     width: 60%;
     max-width: 860px;
-    min-width: 520px;
+    min-width: min(520px, 100%);
     position: relative;
     transition: all 5s ease-in-out;
 }
@@ -339,6 +339,7 @@ a.icon-help:hover .tooltip-area {
 
 .popup.small {
     width: 500px;
+    max-width: 100%;
     text-align: center;
 }
 
