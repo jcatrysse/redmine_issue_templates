@@ -37,7 +37,8 @@ await t.page.fill('#note_template_name', name);
 await t.page.selectOption('#note_template_tracker_id', { label: 'Bug' });
 await t.page.fill('#note_template_description', 'Note created in the browser');
 await t.page.selectOption('#note_template_visibility', 'roles');
-await t.page.check('#visible_roles_checkbox input[type=checkbox] >> nth=0');
+// The manager's own role: with other roles only, saving leads back to the list (1a953d4).
+await t.page.check('xpath=//*[@id="visible_roles_checkbox"]//input[@type="checkbox"][following-sibling::text()[1][normalize-space()="E2E full"]]');
 await t.shot('new-roles', 'A new note template visible to selected roles');
 await t.page.click('#content input[type=submit][name=commit]');
 await t.settle();
