@@ -9,14 +9,17 @@ class IssueTemplateSetting < (defined?(ApplicationRecord) == 'constant' ? Applic
 
   scope :inherit_templates, -> { where(inherit_templates: true) }
 
+  # The table has no unique index on project_id. The project row is locked while a setting
+  # is created, so that two requests at once do not both pass the uniqueness validation.
   def self.find_or_create(project_id)
     setting = IssueTemplateSetting.where(project_id: project_id).first
-    unless setting.present?
-      setting = IssueTemplateSetting.new
-      setting.project_id = project_id
-      setting.save!
+    return setting if setting.present?
+
+    transaction do
+      Project.lock.find_by(id: project_id)
+      uncached { IssueTemplateSetting.where(project_id: project_id).first } ||
+        IssueTemplateSetting.create!(project_id: project_id)
     end
-    setting
   end
 
   #
