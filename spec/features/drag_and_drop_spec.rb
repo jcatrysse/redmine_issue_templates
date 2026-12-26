@@ -116,16 +116,12 @@ feature 'Templates can be reorder via drag and drop', js: true do
       visit_note_template_list(user)
 
       expect do
-        tr_idx = [1, 2]
-        5.times do
-          first_target = table.find("tr:nth-child(#{tr_idx.first}) > td.buttons > span")
-          last_target = table.find("tr:nth-child(#{tr_idx.last}) > td.buttons > span")
-
-          Redmine::VERSION::STRING < '4.2' ?
-            page.driver.browser.action.drag_and_drop_by(first_target.native, 0, 30).perform :
-            first_target.drag_to(last_target)
+        5.times do |i|
+          # a row moves once the mouse is past the middle of the next one, so drag a little further
+          handle = table.find("tr:nth-child(#{i.even? ? 1 : 2}) > td.buttons > span")
+          page.driver.browser.action.drag_and_drop_by(handle.native, 0, i.even? ? 40 : -40).perform
           wait_for_ajax
-          tr_idx.reverse!
+          expect(NoteTemplate.reorder(:id).pluck(:position)).to eq(i.even? ? [2, 1] : [1, 2])
         end
       end.to \
         change {
