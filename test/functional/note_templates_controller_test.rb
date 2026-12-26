@@ -235,6 +235,15 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
     assert_select '.template_link_area a[href=?]', '/projects/ecookbook/issue_templates_settings', count: 1
   end
 
+  def test_the_global_note_templates_are_named_in_the_language_of_the_user
+    GlobalNoteTemplate.find(1).projects << Project.find(1)
+    { 'es' => 'Plantillas de Notas Globales', 'fr' => 'Modèle de gabarit de note' }.each do |language, title|
+      User.find(2).update_column(:language, language)
+      get :index, params: { project_id: 1 }
+      assert_select 'h2.issue_template', text: title
+    end
+  end
+
   def test_load_refuses_a_template_of_a_project_without_permission
     # Project 2 is private; jsmith's role there (Developer) has no template permission.
     template = NoteTemplate.create!(project_id: 2, tracker_id: 1, author_id: 1, name: 'Private note template',
