@@ -141,6 +141,7 @@ class NoteTemplateTest < ActiveSupport::TestCase
 
   def test_loadable_with_visibility_roles
     template = NoteTemplate.find(3)
+    template.update_column(:author_id, 1)
 
     assert_equal false, template.open?
     assert_equal false, template.mine?
@@ -157,5 +158,19 @@ class NoteTemplateTest < ActiveSupport::TestCase
     dlopper = User.find_by_login('dlopper')
     assert_equal [2], dlopper.roles_for_project(project).collect(&:id).sort
     assert_equal true, template.loadable?(user_id: dlopper.id)
+  end
+
+  # jsmith wrote template 3 for role 2, which only dlopper has.
+  def test_the_author_always_sees_an_own_template
+    assert_equal true, NoteTemplate.find(3).loadable?(user_id: 2)
+    assert_equal [1, 2, 3, 4], offered_ids(2)
+
+    NoteTemplate.find(3).update_column(:author_id, 1)
+    assert_equal false, NoteTemplate.find(3).loadable?(user_id: 2)
+    assert_equal [1, 2, 4], offered_ids(2)
+  end
+
+  def offered_ids(user_id)
+    NoteTemplate.visible_note_templates_condition(user_id: user_id, project_id: 1, tracker_id: 1).map(&:id).sort - [@template.id]
   end
 end

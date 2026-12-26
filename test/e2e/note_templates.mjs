@@ -37,14 +37,23 @@ await t.page.fill('#note_template_name', name);
 await t.page.selectOption('#note_template_tracker_id', { label: 'Bug' });
 await t.page.fill('#note_template_description', 'Note created in the browser');
 await t.page.selectOption('#note_template_visibility', 'roles');
-// The manager's own role: with other roles only, saving leads back to the list (1a953d4).
-await t.page.check('xpath=//*[@id="visible_roles_checkbox"]//input[@type="checkbox"][following-sibling::text()[1][normalize-space()="E2E full"]]');
-await t.shot('new-roles', 'A new note template visible to selected roles');
+// A role the manager does not have: the author keeps the template all the same.
+await t.page.check('xpath=//*[@id="visible_roles_checkbox"]//input[@type="checkbox"][following-sibling::text()[1][normalize-space()="Developer"]]');
+await t.page.check('#note_template_enabled');
+await t.shot('new-roles', 'A new note template visible to a role its author does not have');
 await t.page.click('#content input[type=submit][name=commit]');
 await t.settle();
 t.check('create');
 await flash('notice', /Successful creation/, 'create');
 await t.shot('created', 'The note template is saved with its roles');
+
+await t.go('/issues/1');
+if (!(await openNotePopup()).includes(name)) fail('the popup misses the author\'s own template for another role');
+await t.go(`/projects/${P}/note_templates`);
+await t.shot('list-own', 'The author finds the template for another role in the list');
+await t.page.click(`td.template_title a:has-text("${name}")`);
+await t.settle();
+t.check('open own template');
 
 await t.page.click('#content .contextual a.icon-edit');
 await t.page.fill('#note_template_description', 'Note changed in the browser');

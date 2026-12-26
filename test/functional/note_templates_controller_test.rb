@@ -89,6 +89,7 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
   def test_index_should_appear_note_templates_with_roles_visibility
     ids = NoteTemplate.reorder(id: :asc).where(project_id: 1).where(visibility: :roles).pluck(:id)
     assert_equal [2, 3], ids
+    NoteTemplate.find(3).update_column(:author_id, 1)
 
     @request.session[:user_id] = 2  # jsmith
     Role.find(1).add_permission! :show_issue_templates
@@ -131,8 +132,9 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
     assert NoteTemplate.exists?(template.id)
   end
 
-  # For jsmith (role 1): 5 is personal of dlopper, 3 is for role 2.
+  # For jsmith (role 1): 5 is personal of dlopper, 3 of admin is for role 2.
   def test_show_requires_the_template_to_be_visible
+    NoteTemplate.find(3).update_column(:author_id, 1)
     [5, 3].each do |id|
       get :show, params: { project_id: 1, id: id }
       assert_response :not_found
@@ -146,6 +148,7 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
 
   def test_update_requires_the_template_to_be_visible
     Role.find(1).add_permission! :edit_issue_templates
+    NoteTemplate.find(3).update_column(:author_id, 1)
     [5, 3].each do |id|
       put :update, params: { project_id: 1, id: id, note_template: { description: 'Changed' } }
       assert_response :not_found
@@ -159,6 +162,7 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
 
   def test_destroy_requires_the_template_to_be_visible
     Role.find(1).add_permission! :edit_issue_templates
+    NoteTemplate.find(3).update_column(:author_id, 1)
     NoteTemplate.where(id: [1, 3, 5]).update_all(enabled: false)
     [5, 3].each do |id|
       delete :destroy, params: { project_id: 1, id: id }
@@ -185,13 +189,29 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
     assert_not NoteTemplate.exists?(5)
   end
 
-  def test_saving_a_template_for_a_role_the_user_does_not_have_goes_to_the_list
+  def test_the_author_keeps_a_template_for_a_role_the_author_does_not_have
     Role.find(1).add_permission! :edit_issue_templates
     attributes = { name: 'For developers', description: 'Text', tracker_id: 1, visibility: 'roles', role_ids: [2] }
     post :create, params: { project_id: 1, note_template: attributes }
-    assert_redirected_to '/projects/ecookbook/note_templates'
-    assert_equal [2], NoteTemplate.find_by!(name: 'For developers').roles.ids
+    template = NoteTemplate.find_by!(name: 'For developers')
+    url = "/projects/ecookbook/note_templates/#{template.id}"
+    assert_redirected_to url
+    assert_equal [2], template.roles.ids
 
+    get :index, params: { project_id: 1 }
+    assert_select 'table.template_list td a[href=?]', url, count: 1
+
+    put :update, params: { project_id: 1, id: template.id, note_template: { description: 'Changed', enabled: '0' } }
+    assert_redirected_to url
+    assert_equal ['Changed', [2]], [template.reload.description, template.roles.ids]
+
+    delete :destroy, params: { project_id: 1, id: template.id }
+    assert_not NoteTemplate.exists?(template.id)
+  end
+
+  def test_saving_another_authors_template_for_a_role_the_user_does_not_have_goes_to_the_list
+    Role.find(1).add_permission! :edit_issue_templates
+    NoteTemplate.find(2).update_column(:author_id, 1)
     put :update, params: { project_id: 1, id: 2, note_template: { visibility: 'roles', role_ids: [2] } }
     assert_redirected_to '/projects/ecookbook/note_templates'
     assert_equal [2], NoteTemplate.find(2).roles.ids
@@ -228,6 +248,7 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
 
   def test_index_api_lists_the_note_templates_the_user_can_see
     Role.find(2).add_permission! :show_issue_templates
+    NoteTemplate.find(3).update_column(:author_id, 1)
     # 1 and 5 are personal (jsmith, dlopper), 2 is for the roles 1 and 2, 3 for role 2, 4 is open
     { 1 => [1, 2, 3, 4, 5], 2 => [1, 2, 4], 3 => [2, 3, 4, 5] }.each do |user_id, visible_ids|
       @request.session[:user_id] = nil

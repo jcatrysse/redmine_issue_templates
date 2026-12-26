@@ -34,8 +34,9 @@ class NoteTemplate < (defined?(ApplicationRecord) == 'constant' ? ApplicationRec
     enum visibility: { mine: 0, roles: 1, open: 2 }
   end
 
+  # The author sees an own template whatever its visibility.
   scope :mine_condition, lambda { |user_id|
-    where(author_id: user_id).mine if user_id.present?
+    where(author_id: user_id) if user_id.present?
   }
   scope :roles_condition, lambda { |role_ids|
     joins(:note_visible_roles).where(note_visible_roles: { role_id: role_ids })
@@ -86,11 +87,9 @@ class NoteTemplate < (defined?(ApplicationRecord) == 'constant' ? ApplicationRec
 
   def loadable?(user_id:)
     user = User.find(user_id)
-    return true if user.admin? || open?
+    return true if user.admin? || open? || user_id == author_id
 
-    if mine?
-      user_id == author_id
-    elsif roles?
+    if roles?
       user_project_roles = user.roles_for_project(project).pluck(:id)
       match_roles = user_project_roles & roles.ids
       !match_roles.empty?
