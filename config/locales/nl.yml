@@ -1,0 +1,93 @@
+# Dutch strings go here for Rails i18n
+#
+# Terms: "sjabloon" as in the other plugins, "issue", "notitie", "tracker" and the formal "u" as in
+# Redmine's own nl.yml. Where the term comes from one key of that file, the key is named.
+nl:
+  issue_templates: "Issuesjablonen"
+  issue_template: "Issuesjabloon"
+  issue_template_note: "Notitie"                                    # field_notes
+  label_enabled: "Ingeschakeld"                                     # label_disabled, setting_enabled_scm
+  label_help_message: "Over sjablonen"
+  label_show_help_message: "Hulptekst tonen bij het aanmaken of bewerken van issues."
+  about_help_message: "Elk project kan een eigen hulptekst voor sjablonen hebben."
+  close_help: "Hulptekst sluiten."
+  about_template_help_message: "Hier staat de uitleg over de issuesjablonen van dit project."
+  label_enabled_help_message: "Vink dit aan om het sjabloon te gebruiken. Laat het uitgevinkt om het sjabloon als concept te bewaren."
+  label_list_templates: "Lijst met sjablonen"                       # permission_view_issue_watchers
+  label_new_templates: "Sjabloon toevoegen"                         # label_filter_add
+  issue_template_name: "Sjabloonnaam"
+  issue_description: "Beschrijving van het issue"                   # field_description
+  issue_title: "Onderwerp van het issue"                            # field_subject
+  label_applied_for_issue: "Velden voor het issue: "
+  help_for_issue_title: "Als hier een onderwerp staat, wordt het bij het kiezen van dit sjabloon het onderwerp van het issue."
+  help_for_this_field: "Help bij dit veld."                         # label_help
+  permission_manage_issue_templates: "Sjablonen beheren"            # permission_manage_boards
+  permission_edit_issue_templates: "Sjablonen bewerken"             # permission_edit_issues
+  permission_show_issue_templates: "Sjablonen bekijken"             # permission_view_issues
+  project_module_issue_templates: "Issuesjablonen"
+  label_isdefault_help_message: "Vink dit aan om het sjabloon als standaard voor de gekozen tracker te gebruiken."
+  defaulf_template_loaded: "Het standaardsjabloon is in de beschrijving geladen. (Tracker: %{tracker})"
+  text_no_tracker_enabled: "Voor dit project zijn nog geen trackers geconfigureerd.\nStel eerst trackers in, want sjablonen horen bij de trackers van het project."
+  label_enabled_sharing: "Delen met projectboom."                   # field_sharing, label_version_sharing_tree
+  label_inherit_templates: "Bovenliggende sjablonen erven"          # field_inherit_members
+  label_inherit_templates_help_message: "Sjablonen van het bovenliggende project erven. (Alleen sjablonen die met de projectboom gedeeld zijn, worden getoond.)"
+  label_inherited_templates: "Geërfde sjablonen"                    # field_inherit_members
+  no_issue_templates_for_this_project: "Voor dit project zijn geen issuesjablonen gedefinieerd."
+  link_to_index_edit_template: "Lijst met issuesjablonen / sjablonen bewerken"
+  erase_issue_subject_and_description: "Onderwerp en beschrijving leegmaken."  # button_clear
+  unused_tracker_at_this_project: "LET OP: deze tracker wordt in dit project niet gebruikt. Pas zo nodig de instellingen van het sjabloon aan."
+  label_enabledshaing_help_message: "Als dit aanstaat, kan het sjabloon met de subprojecten gedeeld worden. (Schakel in het subproject ook het erven van sjablonen in.)"
+  label_should_replaced: "Onderwerp en beschrijving vervangen"
+  label_should_replaced_help_message: "Als dit aanstaat, vervangt de tekst van het sjabloon het bestaande onderwerp en de bestaande beschrijving. (Standaard staat dit uit en wordt de tekst toegevoegd.)"
+  global_issue_templates: "Globale issuesjablonen"
+  no_issue_templates_for_this_redmine: "Voor deze Redmine zijn geen globale issuesjablonen gedefinieerd."
+  only_admin_can_associate_global_template: "Alleen een Redmine-beheerder kan globale sjablonen aan dit project koppelen."  # field_admin
+  text_no_tracker_enabled_for_global: "Er zijn nog geen trackers gedefinieerd.\nStel eerst trackers in, want sjablonen horen bij trackers."
+  display_and_filter_issue_templates_in_dialog: "Voorbeeldweergave van sjablonen"  # label_preview
+  label_filter_template: "Sjablonen filteren"                       # button_filter
+  label_msg_confirm_to_replace: "Wilt u het onderwerp en de beschrijving vervangen?"
+  label_apply_global_template_to_all_projects: "Globale issuesjablonen op alle projecten toepassen."  # button_apply, label_project_all
+  note_apply_global_template_to_all_projects_setting_enabled: "Dit globale issuesjabloon geldt door een instelling van de plugin voor alle projecten."
+  project_list_associated_this_template: "Lijst met projecten:  (toegepast: %{applied} van %{all})"
+  note_project_local_template_override_global_template: "Als het project een eigen sjabloon heeft, gaat dat voor en worden er bij een nieuw issue geen globale sjablonen getoond."
+  help_project_local_template_override_global_template: "Als deze optie aanstaat, gelden alle globale issuesjablonen voor alle projecten. Heeft een project voor een tracker een eigen sjabloon, dan gaat dat voor en wordt het globale sjabloon bij een nieuw issue niet getoond."
+  warning_project_local_template_override_global_template: "Let op bij globale issuesjablonen met vertrouwelijke inhoud. Als deze optie aanstaat, gelden alle globale sjablonen voor alle projecten."
+  revert_before_applying_template: "Terugdraaien"                   # button_rollback
+  template_remove_confirm: "Weet u zeker dat u dit sjabloon wilt verwijderen? %{count} subprojecten gebruiken dit sjabloon."  # text_are_you_sure
+  label_number_of_subprojects_use_this_template: "%{count} subprojecten gebruiken dit sjabloon."  # label_subproject_plural
+  enabled_template_cannot_destroy: "Alleen een uitgeschakeld sjabloon kan verwijderd worden. Ga na of andere subprojecten dit sjabloon gebruiken en schakel het uit voordat u het verwijdert."  # label_disabled
+  orphaned_templates: "Sjablonen zonder tracker"
+  orphaned_template: "Sjabloon zonder tracker"
+  label_template_applied: "Het issuesjabloon is toegepast. Met de link 'Terugdraaien' maakt u dit ongedaan."
+  label_hide_confirm_dialog_in_the_future: "Deze bevestiging voortaan niet meer tonen, gewoon overschrijven."  # label_confirmation
+  label_template_for_note: "Sjabloon voor notitie"
+  label_use_template_when_edit: "Sjablonen gebruiken bij het bewerken van een issue"
+  note_template: "Sjabloon voor notitie"
+  no_note_templates_for_this_project: "Voor dit project zijn geen sjablonen voor notities gedefinieerd."
+  label_memo_help_message: "Leg hier uit wanneer dit sjabloon van toepassing is."
+  note_template_name: "Naam van het sjabloon voor notitie"
+  note_description: "Tekst van het commentaar"                      # label_comment
+  field_template_visibility: "Zichtbaarheid van sjablonen"          # field_visible
+  note_templates:
+    visibility:
+      mine: "voor mij alleen"                                       # label_visibility_private
+      roles: "alleen voor deze rollen"                              # label_visibility_roles
+      open: "voor elke gebruiker"                                   # label_visibility_public
+  please_select_at_least_one_role: "Selecteer minstens één rol."
+  issue_templates_settings: "Instellingen voor issuesjablonen"      # label_settings
+  issue_templates_optional_settings: "Optionele instellingen voor sjablonen"  # label_optional_description
+  issue_template_related_link: "Gerelateerde link"                  # label_related_issues
+  issue_template_link_title: "Titel van de gerelateerde link"       # field_title
+  label_related_link_help_message: "Zijn er voorbeeldpagina's of voorbeeldissues bij dit sjabloon, geef dan de link op. Gebruikers kunnen ze dan bekijken."
+  label_link_title_help_message: "U kunt de titel van de gerelateerde link aanpassen. (Standaard: Gerelateerde link)"
+  enter_value: "Voer een waarde in."
+  label_select_field: "Selecteer een veld"
+  label_builtin_fields_help_message: "Voer de standaardwaarden van ingebouwde of vrije velden in als JSON. Selecteer velden en stel de waarden in. Klik daarna op \"Toepassen\" om de JSON te maken."  # label_custom_field_plural, button_apply
+  label_builtin_fields_json: "JSON voor velden"
+  label_enable_builtin_fields: "Ondersteuning voor ingebouwde velden inschakelen"  # setting_jsonp_enabled
+  help_enable_builtin_fields: "Als dit aanstaat, verschijnt een formulier waarin u waarden voor ingebouwde of vrije velden kunt instellen. Voer de instellingen in als JSON."
+  warning_enable_builtin_fields: "Wees voorzichtig met deze optie: ze is experimenteel. Nog niet alle soorten velden worden ondersteund en in sommige browsers werkt het mogelijk niet. Let op bij gebruik in een productieomgeving."
+  label_field_information: "Veldinformatie"                         # label_information
+  unavailable_fields_for_this_tracker: "Veld niet beschikbaar voor deze tracker"
+  global_note_templates: "Globaal sjabloon voor notitie"
+  link_to_index_edit_note_template: "Lijst met sjablonen voor notities / sjablonen bewerken"

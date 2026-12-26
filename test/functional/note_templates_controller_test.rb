@@ -237,7 +237,8 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
 
   def test_the_global_note_templates_are_named_in_the_language_of_the_user
     GlobalNoteTemplate.find(1).projects << Project.find(1)
-    { 'es' => 'Plantillas de Notas Globales', 'fr' => 'Modèle de gabarit de note' }.each do |language, title|
+    { 'es' => 'Plantillas de Notas Globales', 'fr' => 'Modèle de gabarit de note',
+      'nl' => 'Globaal sjabloon voor notitie' }.each do |language, title|
       User.find(2).update_column(:language, language)
       get :index, params: { project_id: 1 }
       assert_select 'h2.issue_template', text: title
