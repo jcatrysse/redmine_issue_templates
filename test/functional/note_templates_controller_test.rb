@@ -224,6 +224,17 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
     assert_select '#errorExplanation li', text: 'Role cannot be blank', count: 1
   end
 
+  def test_the_optional_settings_are_shown_only_to_who_may_manage_them
+    get :index, params: { project_id: 1 }
+    assert_select '.template_link_area', count: 2
+    assert_select 'label', text: /Templates Optional Settings/, count: 0
+
+    Role.find(1).add_permission! :manage_issue_templates
+    get :index, params: { project_id: 1 }
+    assert_select '.template_link_area', count: 3
+    assert_select '.template_link_area a[href=?]', '/projects/ecookbook/issue_templates_settings', count: 1
+  end
+
   def test_load_refuses_a_template_of_a_project_without_permission
     # Project 2 is private; jsmith's role there (Developer) has no template permission.
     template = NoteTemplate.create!(project_id: 2, tracker_id: 1, author_id: 1, name: 'Private note template',
