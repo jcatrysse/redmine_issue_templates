@@ -139,6 +139,7 @@ class NoteTemplate < (defined?(ApplicationRecord) == 'constant' ? ApplicationRec
       {
         description: :label_comment,
         name: :issue_template_name,
+        role_ids: :label_role,
       }
     end
   end

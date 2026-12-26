@@ -217,6 +217,13 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
     assert_equal [2], NoteTemplate.find(2).roles.ids
   end
 
+  def test_a_template_for_roles_without_a_role_names_the_field
+    Role.find(1).add_permission! :edit_issue_templates
+    post :create, params: { project_id: 1, note_template: { name: 'No role', description: 'Text', tracker_id: 1, visibility: 'roles' } }
+    assert_response :success
+    assert_select '#errorExplanation li', text: 'Role cannot be blank', count: 1
+  end
+
   def test_load_refuses_a_template_of_a_project_without_permission
     # Project 2 is private; jsmith's role there (Developer) has no template permission.
     template = NoteTemplate.create!(project_id: 2, tracker_id: 1, author_id: 1, name: 'Private note template',

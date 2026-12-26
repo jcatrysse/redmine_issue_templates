@@ -59,7 +59,7 @@ class NoteTemplateTest < ActiveSupport::TestCase
     end
 
     # Check error message.
-    assert_equal 'Validation failed: Role ids cannot be blank', e.message
+    assert_equal 'Validation failed: Role cannot be blank', e.message
   end
 
   def test_visibility_from_mine_to_roles
