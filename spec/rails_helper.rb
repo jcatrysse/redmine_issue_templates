@@ -56,6 +56,9 @@ RSpec.configure do |config|
       options.add_argument('window-size=1280,800')
       # Chrome refuses to start as root without it (containers, CI).
       options.add_argument('no-sandbox') if Process.uid.zero?
+      # Chrome asks Google whether the password of each login has leaked. "password" has: its
+      # warning then blocks all mouse input, and a drag never reaches the page.
+      options.add_preference('profile.password_manager_leak_detection', false)
       unless ENV['HEADLESS'] == '0'
         options.add_argument('headless')
         options.add_argument('disable-gpu')
