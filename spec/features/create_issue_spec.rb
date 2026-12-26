@@ -53,8 +53,8 @@ feature 'Create issue', js: true do
         expect(page).to have_current_path(project_issues_new_path(project), wait: 5)
         
         select tracker.name, from: 'issue[tracker_id]'
-        expect(find('#issue_subject').value).to eq('default issue title')
-        expect(find('#issue_description').value).to eq('default issue description')
+        expect(page).to have_field('issue_subject', with: 'default issue title')
+        expect(page).to have_field('issue_description', with: 'default issue description')
       end
     end
 
