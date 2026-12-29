@@ -56,3 +56,35 @@ fr:
   issue_templates_settings: "Configuration des gabarits"
   issue_templates_optional_settings: "Configuration facultative des gabarits"
   global_note_templates: "Modèle de gabarit de note"
+  label_msg_confirm_to_replace: Voulez-vous remplacer le sujet et la description ?
+  label_apply_global_template_to_all_projects: Appliquer les modèles de gabarit de demande à tous les projets.
+  note_apply_global_template_to_all_projects_setting_enabled: Ce modèle de gabarit de demande s'applique à tous les projets, selon la configuration du plugin.
+  project_list_associated_this_template: "Liste des projets :  (appliqué : %{applied} sur %{all})"
+  note_project_local_template_override_global_template: Si le projet a son propre gabarit, celui-ci est prioritaire et aucun modèle de gabarit n'est affiché lors de la création d'une demande.
+  help_project_local_template_override_global_template: Si cette option est activée, tous les modèles de gabarit de demande s'appliquent à tous les projets. Si un projet a son propre gabarit pour un tracker, celui-ci est prioritaire et le modèle de gabarit est masqué lors de la création d'une demande.
+  warning_project_local_template_override_global_template: Attention aux modèles de gabarit dont le contenu est confidentiel. Si cette option est activée, tous les modèles de gabarit s'appliquent à tous les projets.
+  revert_before_applying_template: Rétablir
+  template_remove_confirm: Êtes-vous sûr de vouloir supprimer ce gabarit ? %{count} sous-projets utilisent ce gabarit.
+  label_number_of_subprojects_use_this_template: "%{count} sous-projets utilisent ce gabarit."
+  enabled_template_cannot_destroy: Seul un gabarit désactivé peut être supprimé. Vérifiez si d'autres sous-projets utilisent ce gabarit et désactivez-le avant de le supprimer.
+  orphaned_templates: Gabarits sans tracker
+  orphaned_template: Gabarit sans tracker
+  label_template_applied: Le gabarit de demande est appliqué. Le lien « Rétablir » permet d'annuler.
+  label_hide_confirm_dialog_in_the_future: Ne plus afficher cette confirmation, remplacer directement.
+  label_use_template_when_edit: Utiliser les gabarits lors de la modification d'une demande
+  label_memo_help_message: Expliquez ici quand ce gabarit doit être utilisé.
+  please_select_at_least_one_role: Sélectionnez au moins un rôle.
+  issue_template_related_link: Lien associé
+  issue_template_link_title: Titre du lien associé
+  label_related_link_help_message: S'il existe des pages ou des demandes d'exemple pour ce gabarit, indiquez le lien. Les utilisateurs pourront alors les consulter.
+  label_link_title_help_message: "Vous pouvez personnaliser le titre du lien associé. (Par défaut : Lien associé)"
+  enter_value: Saisissez une valeur.
+  label_select_field: Sélectionnez un champ
+  label_builtin_fields_help_message: Saisissez en JSON les valeurs par défaut des champs intégrés ou personnalisés. Sélectionnez les champs et définissez les valeurs. Cliquez ensuite sur "Appliquer" pour générer le JSON.
+  label_builtin_fields_json: JSON des champs
+  label_enable_builtin_fields: Activer la prise en charge des champs intégrés
+  help_enable_builtin_fields: Si cette option est activée, un formulaire permet de définir les valeurs des champs intégrés ou personnalisés. Saisissez la configuration en JSON.
+  warning_enable_builtin_fields: "Activez cette option avec prudence : elle est expérimentale. Certains types de champs ne sont pas encore pris en charge et elle peut ne pas fonctionner dans certains navigateurs. Soyez prudent dans un environnement de production."
+  label_field_information: Informations sur le champ
+  unavailable_fields_for_this_tracker: Champ indisponible pour ce tracker
+  link_to_index_edit_note_template: Liste de gabarits de notes / éditer gabarit

@@ -57,3 +57,35 @@ es:
   issue_templates_settings: "Configuración de las plantillas"
   issue_templates_optional_settings: "Configuración opcional de las plantillas"
   global_note_templates: "Plantillas de Notas Globales"
+  label_msg_confirm_to_replace: ¿Desea reemplazar el Asunto y la Descripción?
+  label_apply_global_template_to_all_projects: Aplicar las plantillas de peticiones globales a todos los proyectos.
+  note_apply_global_template_to_all_projects_setting_enabled: Esta plantilla de peticiones global se aplica a todos los proyectos según la configuración del plugin.
+  project_list_associated_this_template: "Lista de proyectos:  (aplicada: %{applied} de %{all})"
+  note_project_local_template_override_global_template: Si el proyecto tiene su propia plantilla, esta tiene prioridad y no se muestra ninguna plantilla global al crear una petición.
+  help_project_local_template_override_global_template: Si esta opción está activada, todas las plantillas de peticiones globales se aplican a todos los proyectos. Si un proyecto tiene su propia plantilla para un tipo de petición, esta tiene prioridad y la plantilla global se oculta al crear una petición.
+  warning_project_local_template_override_global_template: Tenga cuidado con las plantillas globales de contenido confidencial. Si esta opción está activada, todas las plantillas globales se aplican a todos los proyectos.
+  revert_before_applying_template: Revertir
+  template_remove_confirm: ¿Está seguro de querer eliminar esta plantilla? %{count} subproyectos usan esta plantilla.
+  label_number_of_subprojects_use_this_template: "%{count} subproyectos usan esta plantilla."
+  enabled_template_cannot_destroy: Solamente se puede eliminar una plantilla deshabilitada. Compruebe si otros subproyectos usan esta plantilla y deshabilítela antes de eliminarla.
+  orphaned_templates: Plantillas sin tipo de petición
+  orphaned_template: Plantilla sin tipo de petición
+  label_template_applied: La plantilla de peticiones se ha aplicado. Puede deshacerlo con el enlace 'Revertir'.
+  label_hide_confirm_dialog_in_the_future: No volver a mostrar esta confirmación, reemplazar directamente.
+  label_use_template_when_edit: Usar plantillas al editar una petición
+  label_memo_help_message: Explique aquí cuándo se debe usar esta plantilla.
+  please_select_at_least_one_role: Seleccione al menos un perfil.
+  issue_template_related_link: Enlace relacionado
+  issue_template_link_title: Título del enlace relacionado
+  label_related_link_help_message: Si hay páginas o peticiones de ejemplo para esta plantilla, indique el enlace. Los usuarios podrán consultarlas.
+  label_link_title_help_message: "Puede personalizar el título del enlace relacionado. (Por defecto: Enlace relacionado)"
+  enter_value: Introduzca un valor.
+  label_select_field: Seleccione un campo
+  label_builtin_fields_help_message: Introduzca en JSON los valores por defecto de los campos integrados o personalizados. Seleccione los campos y defina los valores. Después pulse "Aceptar" para generar el JSON.
+  label_builtin_fields_json: JSON de los campos
+  label_enable_builtin_fields: Activar el soporte de campos integrados
+  help_enable_builtin_fields: Si esta opción está activada, se muestra un formulario para definir los valores de los campos integrados o personalizados. Introduzca la configuración en JSON.
+  warning_enable_builtin_fields: "Active esta opción con precaución: es experimental. Todavía no se admiten todos los tipos de campos y puede no funcionar en algunos navegadores. Tenga cuidado en un entorno de producción."
+  label_field_information: Información del campo
+  unavailable_fields_for_this_tracker: Campo no disponible para este tipo de petición
+  link_to_index_edit_note_template: Ver/Editar plantillas de notas
