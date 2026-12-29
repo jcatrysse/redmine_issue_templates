@@ -46,9 +46,9 @@ de:
   label_apply_global_template_to_all_projects: "Wende Globale Ticketvorlagen auf alle Projekte an."
   note_apply_global_template_to_all_projects_setting_enabled: "Diese Globale Ticketvorlage wird auf alle Projekte angewendet weil das Vorlagen-Plugin entsprechend konfiguriert ist."
   project_list_associated_this_template: "Projekte:  (angewendet auf: %{applied} von %{all})"
-  note_project_local_template_override_global_template: "Wenn eine lokale Projektvorlage vorhanden ist, überschreiben Sie globale Vorlagen, und globale Vorlagen werden auf dem Bildschirm zum Erstellen von Problemen nicht angezeigt."
+  note_project_local_template_override_global_template: Wenn eine lokale Projektvorlage vorhanden ist, überschreibt sie globale Vorlagen, und globale Vorlagen werden auf dem Bildschirm zum Erstellen von Tickets nicht angezeigt.
   help_project_local_template_override_global_template: "Wenn diese Option aktiviert ist, werden alle globalen Ticketvorlagen auf alle Projekte angewendet. Wenn eine projektspezifische Vorlage pro Tracker festgelegt ist, wird diese überschrieben und die globale Vorlage wird auf dem Bildschirm zur Erstellung neuer Tickets ausgeblendet."
-  warning_project_local_template_override_global_template: "Bitte seien Sie vorsichtig globale Problemvorlagen mit vertraulichen Inhalten zu hinterlegen. Wenn diese Option aktiviert ist, werden alle globalen Vorlagen auf alle Projekte angewendet."
+  warning_project_local_template_override_global_template: Bitte seien Sie vorsichtig globale Ticketvorlagen mit vertraulichen Inhalten zu hinterlegen. Wenn diese Option aktiviert ist, werden alle globalen Vorlagen auf alle Projekte angewendet.
   revert_before_applying_template: "Rückgängig"
   template_remove_confirm: "Möchten Sie dieses Template wirklich löschen? %{count} Unterprojekte nutzen diese Vorlage."
   label_number_of_subprojects_use_this_template: "%{count} Unterprojekte nutzen diese Vorlage."
@@ -56,7 +56,7 @@ de:
   orphaned_templates: "Verwaiste Vorlage vom Tracker"
   orphaned_template: "Verwaiste Vorlage vom Tracker"
   label_template_for_note: "Notizvorlage"
-  label_use_template_when_edit: "Verwenden Sie Vorlagen, wenn Sie das Problem bearbeiten"
+  label_use_template_when_edit: Verwenden Sie Vorlagen, wenn Sie das Ticket bearbeiten
   note_template: "Notizvorlage"
   note_template_name: Name für Notizvorlage
   label_template_applied: Die Ausgabevorlage wird angewendet. Sie können mit dem Link "Zurücksetzen" rückgängig gemacht werden.
