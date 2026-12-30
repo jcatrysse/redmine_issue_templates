@@ -23,12 +23,8 @@ feature 'Confirm dialog before overwrite description', js: true do
   given(:issue_priority) { FactoryBot.create(:priority) }
   given(:first_target) { page.find('#issue_template > optgroup > option:nth-child(1)') }
   given(:second_target) { page.find('#issue_template > optgroup > option:nth-child(2)') }
-  given(:issue_subject) { page.find('#issue_subject') }
-  given(:issue_description) { page.find('#issue_description') }
   given(:first_template) { IssueTemplate.first }
   given(:second_template) { IssueTemplate.second }
-
-  given(:related_link) { page.find('#issue_template_related_link') }
 
   background do
     FactoryBot.create_list(:issue_template, 2, project_id: project.id, tracker_id: tracker.id,
@@ -50,8 +46,8 @@ feature 'Confirm dialog before overwrite description', js: true do
     expect(page).to have_current_path(new_project_issue_path(project), wait: 5)
 
     expect(page).to have_selector('div#template_area select#issue_template')
-    expect(issue_description.value).to eq ''
-    expect(issue_subject.value).to eq ''
+    expect(page).to have_field('issue_description', with: '')
+    expect(page).to have_field('issue_subject', with: '')
   end
 
   scenario 'Select template and content is updated' do
@@ -63,13 +59,12 @@ feature 'Confirm dialog before overwrite description', js: true do
     expect(page).to have_current_path(new_project_issue_path(project), wait: 5)
 
     first_target.select_option
-    wait_for_ajax
-    expect(issue_description.value).not_to eq ''
-    expect(issue_description.value).to eq first_template.description
-    expect(issue_subject.value).to eq first_template.issue_title
+    expect(page).not_to have_field('issue_description', with: '')
+    expect(page).to have_field('issue_description', with: first_template.description)
+    expect(page).to have_field('issue_subject', with: first_template.issue_title)
 
-    expect(related_link.text).to eq 'Related Link'
-    expect(related_link['href']).to eq 'http://example.com/template/wiki#usage'
+    expect(page).to have_css('#issue_template_related_link[href="http://example.com/template/wiki#usage"]',
+                             exact_text: 'Related Link')
   end
 
   context 'Has default template' do
@@ -88,10 +83,10 @@ feature 'Confirm dialog before overwrite description', js: true do
         expect(page).to have_current_path(new_project_issue_path(project), wait: 5)
 
         expect(page).to have_selector('div#template_area select#issue_template')
-        expect(issue_description.value).not_to eq ''
-        expect(issue_subject.value).not_to eq ''
-        expect(issue_description.value).to eq first_template.description
-        expect(issue_subject.value).to eq first_template.issue_title
+        expect(page).not_to have_field('issue_description', with: '')
+        expect(page).not_to have_field('issue_subject', with: '')
+        expect(page).to have_field('issue_description', with: first_template.description)
+        expect(page).to have_field('issue_subject', with: first_template.issue_title)
       end
 
       scenario 'Text appended.' do
@@ -103,13 +98,13 @@ feature 'Confirm dialog before overwrite description', js: true do
         expect(page).to have_current_path(new_project_issue_path(project), wait: 5)
 
         expect(page).to have_selector('div#template_area select#issue_template')
+        expect(page).to have_field('issue_description', with: first_template.description)
         second_target.select_option
-        wait_for_ajax
+        expect(page).not_to have_field('issue_description', with: first_template.description)
+        expect(page).not_to have_field('issue_subject', with: first_template.issue_title)
+        expect(page).to have_field('issue_subject', with: "#{first_template.issue_title} #{second_template.issue_title}")
+        expect(page).to have_field('issue_description', with: "#{first_template.description}\n\n#{second_template.description}")
         expect(page).not_to have_selector('#issue_template_confirm_to_replace_dialog')
-        expect(issue_description.value).not_to eq first_template.description
-        expect(issue_subject.value).not_to eq first_template.issue_title
-        expect(issue_subject.value).to eq "#{first_template.issue_title} #{second_template.issue_title}"
-        expect(issue_description.value).to eq "#{first_template.description}\n\n#{second_template.description}"
       end
 
       context 'Overwite option is activated' do
@@ -127,11 +122,11 @@ feature 'Confirm dialog before overwrite description', js: true do
           expect(page).to have_current_path(new_project_issue_path(project), wait: 5)
 
           expect(page).to have_selector('div#template_area select#issue_template')
+          expect(page).to have_field('issue_description', with: first_template.description)
           second_target.select_option
-          wait_for_ajax
           expect(page).to have_selector('#issue_template_confirm_to_replace_dialog')
-          expect(issue_subject.value).not_to eq "#{first_template.issue_title} #{second_template.issue_title}"
-          expect(issue_description.value).not_to eq "#{first_template.description}\n\n#{second_template.description}"
+          expect(page).not_to have_field('issue_subject', with: "#{first_template.issue_title} #{second_template.issue_title}")
+          expect(page).not_to have_field('issue_description', with: "#{first_template.description}\n\n#{second_template.description}")
         end
 
         scenario 'Conform window not apperead with using cookie.' do
@@ -145,8 +140,9 @@ feature 'Confirm dialog before overwrite description', js: true do
           # set cookie
           page.driver.browser.manage.add_cookie(name: 'issue_template_confirm_to_replace_hide_dialog', value: '1')
           expect(page).to have_selector('div#template_area select#issue_template')
+          expect(page).to have_field('issue_description', with: first_template.description)
           second_target.select_option
-          wait_for_ajax
+          expect(page).to have_field('issue_description', with: second_template.description)
           expect(page).not_to have_selector('#issue_template_confirm_to_replace_dialog')
         end
 
@@ -166,8 +162,7 @@ feature 'Confirm dialog before overwrite description', js: true do
             page.driver.browser.manage.add_cookie(name: 'issue_template_confirm_to_replace_hide_dialog', value: '1')
 
             first_target.select_option
-            wait_for_ajax
-            expect(issue_subject.value).to eq first_template.issue_title
+            expect(page).to have_field('issue_subject', with: first_template.issue_title)
           end
         end
       end

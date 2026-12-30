@@ -163,7 +163,6 @@ feature 'IssueTemplate', js: true do
         log_user('jsmith', 'password')
         visit new_project_issue_path(Project.find('ecookbook'))
         page.find('#link_template_dialog').click
-        sleep(0.2)
       end
 
       scenario 'Template filter popup has template list' do
@@ -178,6 +177,7 @@ feature 'IssueTemplate', js: true do
         given(:table) { page.find('div#filtered_templates_list table') }
         given(:input) { page.find('#template_search_filter') }
         background do
+          expect(table).to have_selector('tbody tr', count: 3)
           input.set('Sample Title for rspec')
         end
 
@@ -187,9 +187,7 @@ feature 'IssueTemplate', js: true do
 
         scenario 'Click filtered link and applied template' do
           table.find('tbody > tr > td:nth-child(5) > i').click
-          sleep(0.2)
-          description = page.find('#issue_description')
-          expect(description.value).to match 'Sample description for rspec'
+          expect(page).to have_field('issue_description', with: /Sample description for rspec/)
         end
       end
     end
@@ -221,9 +219,7 @@ feature 'IssueTemplate', js: true do
 
         sub_project.select_option
 
-        wait_for_ajax
-        template_option = page.find('#issue_template > optgroup > option:nth-child(1)')
-        expect(template_option.text).to eq 'template for subproject'
+        expect(page).to have_css('#issue_template > optgroup > option:nth-child(1)', exact_text: 'template for subproject')
       end
     end
   end
@@ -261,14 +257,13 @@ feature 'IssueTemplate', js: true do
         issue_subject.set(expected_title)
         issue_description.set(expected_description)
         page.find('#link_template_dialog').click
-        sleep(0.2)
         table.find('tbody > tr > td:nth-child(5) > i').click
-        sleep(0.2)
+        expect(page).to have_css('#template_status-area .flash_message', visible: :all)
       end
 
       scenario 'Title and Description should not be modified' do
-        expect(issue_description.value).to eq expected_description
-        expect(issue_subject.value).to eq expected_title
+        expect(page).to have_field('issue_description', with: expected_description)
+        expect(page).to have_field('issue_subject', with: expected_title)
 
         # dialog should be closed
         pending
@@ -281,14 +276,13 @@ feature 'IssueTemplate', js: true do
         issue_subject.set('different subject')
         issue_description.set('different description')
         page.find('#link_template_dialog').click
-        sleep(0.2)
         table.find('tbody > tr > td:nth-child(5) > i').click
-        sleep(0.2)
+        expect(page).to have_css('#template_status-area .flash_message', visible: :all)
       end
 
       scenario 'Title and Description should be appended text' do
-        expect(issue_description.value).to eq "different description\n\n#{expected_description}"
-        expect(issue_subject.value).to eq "different subject #{expected_title}"
+        expect(page).to have_field('issue_description', with: "different description\n\n#{expected_description}")
+        expect(page).to have_field('issue_subject', with: "different subject #{expected_title}")
 
         # dialog should be closed
         pending
@@ -326,10 +320,8 @@ feature 'IssueTemplate', js: true do
       issue_description.set('Test for revert description')
 
       select expected_title, from: 'issue_template'
-      sleep(0.2)
-
-      expect(issue_description.value).to eq "Test for revert description\n\n#{expected_description}"
-      expect(issue_subject.value).to eq "Test for revert subject #{expected_title}"
+      expect(page).to have_field('issue_description', with: "Test for revert description\n\n#{expected_description}")
+      expect(page).to have_field('issue_subject', with: "Test for revert subject #{expected_title}")
     end
 
     scenario 'Click Revert and reverted applied template' do
@@ -344,11 +336,11 @@ feature 'IssueTemplate', js: true do
       issue_description.set('Test for revert description')
 
       select expected_title, from: 'issue_template'
-      sleep(0.2)
+      expect(page).to have_field('issue_subject', with: "Test for revert subject #{expected_title}")
 
       page.find('#revert_template').click
-      expect(issue_description.value).to eq 'Test for revert description'
-      expect(issue_subject.value).to eq 'Test for revert subject'
+      expect(page).to have_field('issue_description', with: 'Test for revert description')
+      expect(page).to have_field('issue_subject', with: 'Test for revert subject')
     end
   end
 
@@ -383,10 +375,8 @@ feature 'IssueTemplate', js: true do
       expect(page).to have_current_path(new_project_issue_path(Project.find('ecookbook')), wait: 5)
 
       select expected_title, from: 'issue_template'
-      sleep(0.2)
-
       expect(page).to have_select('issue[priority_id]', selected: priority_name)
-      expect(page.find('#issue_estimated_hours').value).to eq '5'
+      expect(page).to have_field('issue_estimated_hours', with: '5')
     end
   end
 end
