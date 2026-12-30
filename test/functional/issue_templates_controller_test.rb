@@ -43,6 +43,21 @@ class IssueTemplatesControllerTest < Redmine::ControllerTest
     assert_response 404
   end
 
+  def test_show_offers_copy_and_new_only_to_who_may_create
+    get :show, params: { id: 1, project_id: 1 }
+    assert_response :success
+    assert_select 'a.icon-copy', count: 0
+    assert_select '.template_link_area a.icon-template', count: 2
+    assert_select '.template_link_area a.icon-add', count: 0
+    css_select('.template_link_area').each { |area| assert_not_includes area.text, '|' }
+
+    Role.find(1).add_permission! :edit_issue_templates
+    get :show, params: { id: 1, project_id: 1 }
+    assert_select 'a.icon-copy[title=?][href=?]', 'Copy', '/projects/ecookbook/issue_templates/new?copy_from=1'
+    assert_select '.template_link_area a.icon-add', count: 2
+    css_select('.template_link_area').each { |area| assert_includes area.text, '|' }
+  end
+
   def test_show_return_json_hash
     get :load, params: { project_id: 1, template_id: 1 }
     assert_response :success
