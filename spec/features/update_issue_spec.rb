@@ -14,7 +14,6 @@ feature 'Update issue', js: true do
   given(:tracker) { FactoryBot.create(:tracker, :with_default_status) }
   given(:role) { FactoryBot.create(:role, :manager_role) }
   given(:status) { IssueStatus.create(name: 'open', is_closed: false) }
-  given(:issue_note) { page.find('textarea#issue_notes') }
 
   background(:all) do
     Redmine::Plugin.register(:redmine_issue_templates) do
@@ -93,9 +92,8 @@ feature 'Update issue', js: true do
       wait_for_ajax
 
       page.find('#template_issue_notes_dialog table tr:first-child > td:nth-child(3) > a.template-update-link').click
-      wait_for_ajax
 
-      expect(issue_note.value).to eq expected_note_description
+      expect(page).to have_field('issue_notes', with: expected_note_description)
     end
   end
 
@@ -205,9 +203,8 @@ feature 'Update issue', js: true do
         expect(template_rows).to have_selector('tr:first-child > td:nth-child(3) > a.template-global')
 
         template_rows.find('tr:first-child > td:nth-child(3) > a.template-global.template-update-link').click
-        wait_for_ajax
 
-        expect(issue_note.value).to eq expected_note_description
+        expect(page).to have_field('issue_notes', with: expected_note_description)
       end
     end
   end
