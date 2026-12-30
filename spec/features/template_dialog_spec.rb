@@ -62,6 +62,25 @@ feature 'Dialogs to choose a template', js: true do
       expect(page).to have_field('issue_description', with: /Description \d+/)
     end
 
+    scenario 'The message about an applied template covers no field' do
+      window.resize_to(400, 800)
+      visit new_project_issue_path(Project.find('ecookbook'))
+      find('#issue_template option', text: 'Template 16 with').select_option
+      expect(page).to have_css('#template_status-area .flash_message', visible: :all)
+
+      covered = page.evaluate_script(<<~JS)
+        (() => {
+          const message = document.querySelector('.flash_message').getBoundingClientRect();
+          const fields = [...document.querySelectorAll('#issue-form :is(input, select, textarea)')];
+          return fields.filter(field => field.checkVisibility({ checkVisibilityCSS: true })).filter(field => {
+            const box = field.getBoundingClientRect();
+            return box.top < message.bottom && box.bottom > message.top && box.left < message.right && box.right > message.left;
+          }).map(field => field.id);
+        })()
+      JS
+      expect(covered).to eq []
+    end
+
     scenario 'The last template can be applied on a desktop' do
       open_template_dialog
       expect(reachable?('#filtered_templates_list tbody tr:last-child .template-update-link')).to be true

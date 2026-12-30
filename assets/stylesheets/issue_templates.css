@@ -23,15 +23,9 @@ div.issue_template {
 }
 
 #template_status-area .flash_message {
-    position: fixed;
-    bottom: 0;
-    right: 10px;
-    margin-left: 10px;
-    margin-top: 5pt;
-    margin-bottom: 20pt;
-    display: block;
+    display: inline-block;
     font-style: italic;
-    padding: 8px 10px;
+    padding: 1px 8px;
     color: #31708f;
     background: #eaf5fb;
     border: solid #a7e4fd 1px;
@@ -402,6 +396,11 @@ a.icon-help:hover .tooltip-area {
     }
     .popup .close {
         color: light-dark(#666, var(--oc-gray-7, #a4b1b1));
+    }
+    #template_status-area .flash_message {
+        color: light-dark(#31708f, var(--oc-gray-9, #dbe0e0));
+        background: light-dark(#eaf5fb, var(--oc-gray-3, #3a3740));
+        border-color: light-dark(#a7e4fd, var(--oc-gray-5, #6d6a73));
     }
 }
 
