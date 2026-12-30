@@ -247,6 +247,19 @@ a.icon.icon-del[disabled=disabled] {
         margin-left: 0;
         margin-right: 0;
     }
+    .overlay .template_list th {
+        white-space: normal;
+    }
+}
+
+/* on a phone the button to apply a template has to fit: the name and the preview tell which one it is */
+@media (max-width: 599px) {
+    .overlay .popup {
+        padding: 10px;
+    }
+    #filtered_templates_list :is(th, td):is(:nth-child(2), :nth-child(4)) {
+        display: none;
+    }
 }
 
 /*---- help tooltip --*/
@@ -281,7 +294,7 @@ a.icon-help:hover .tooltip-area {
     transition: opacity 500ms;
     visibility: hidden;
     opacity: 0;
-    overflow: visible;
+    overflow: auto;
     width:100%;
     height:100%;
     z-index: -1;
@@ -377,6 +390,19 @@ a.icon-help:hover .tooltip-area {
     width: 100%;
     height: 100%;
     cursor: default;
+}
+
+/* A theme that declares a dark color-scheme gets the second color, every other theme keeps the first */
+@supports (color: light-dark(#000, #fff)) {
+    .overlay .header_wrapper, .popup h2 {
+        background-color: light-dark(#c6d9ec, var(--oc-gray-3, #3a3740));
+    }
+    .popup h2 {
+        color: light-dark(#333, var(--oc-gray-9, #dbe0e0));
+    }
+    .popup .close {
+        color: light-dark(#666, var(--oc-gray-7, #a4b1b1));
+    }
 }
 
 .overlay .template_search_filter_wrapper {

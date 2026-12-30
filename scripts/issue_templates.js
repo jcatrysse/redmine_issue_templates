@@ -516,6 +516,15 @@ document.onreadystatechange = () => {
   }
 };
 
+// Escape closes the dialog on top, the way its own close link does
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+
+  const isShown = link => link !== null && link.getClientRects().length > 0;
+  const links = ['.overlay.active .cancel', '.overlay:target .close'].map(css => document.querySelector(css));
+  links.find(isShown)?.click();
+});
+
 // ------- for NoteTemplate
 
 class NOTE_TEMPLATE {
