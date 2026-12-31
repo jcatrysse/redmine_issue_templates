@@ -22,6 +22,15 @@ class GlobalIssueTemplatesControllerTest < Redmine::ControllerTest
     assert_response :success
   end
 
+  def test_browser_titles_name_the_page
+    get :index
+    assert_select 'head title', text: 'Global Issue Templates - Redmine'
+    get :new
+    assert_select 'head title', text: 'Add template - Global Issue Templates - Redmine'
+    get :show, params: { id: 1 }
+    assert_select 'head title', text: 'global_title1 - Global Issue Templates - Redmine'
+  end
+
   def test_get_index_should_sort_trackers_in_position_order
     [
       ['Feature request', 1],

@@ -3,6 +3,7 @@
               { controller: 'global_issue_templates', action: 'index' }, class: 'icon icon-template') %>
 </div>
 <h2 class='global_issue_template'><%=h "#{l(:issue_templates)} / #{l(:button_add)}" %></h2>
+<% html_title(l(:label_new_templates), l(:global_issue_templates)) %>
 
 <%= labelled_form_for :global_issue_template,  issue_template,
                       url: { controller: 'global_issue_templates', action: 'create' },

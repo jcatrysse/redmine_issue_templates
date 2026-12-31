@@ -38,6 +38,17 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
     assert_response :success
   end
 
+  def test_browser_titles_name_the_page
+    Role.find(1).add_permission! :edit_issue_templates
+
+    get :index, params: { project_id: 1 }
+    assert_select 'head title', text: 'Template for note - eCookbook - Redmine'
+    get :new, params: { project_id: 1 }
+    assert_select 'head title', text: 'Add template - Template for note - eCookbook - Redmine'
+    get :show, params: { id: 1, project_id: 1 }
+    assert_select 'head title', text: 'note template 1 - Template for note - eCookbook - Redmine'
+  end
+
   def test_index_with_admin_logged_in_should_appear_all_note_templates
     @request.session[:user_id] = 1  # admin
 

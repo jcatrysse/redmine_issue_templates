@@ -3,6 +3,7 @@
               { controller: 'global_note_templates', action: 'index' }, class: 'icon icon-template') %>
 </div>
 <h2 class='global_note_template'><%=h "#{l(:global_note_templates, default: 'Global Template for note') } / #{l(:button_add)}" %></h2>
+<% html_title(l(:label_new_templates), l(:global_note_templates)) %>
 
 <%= labelled_form_for :global_note_template,  note_template,
                       url: { controller: 'global_note_templates', action: 'create' },

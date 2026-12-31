@@ -38,6 +38,17 @@ class IssueTemplatesControllerTest < Redmine::ControllerTest
     assert_response :success
   end
 
+  def test_browser_titles_name_the_page
+    edit_permission
+
+    get :index, params: { project_id: 1 }
+    assert_select 'head title', text: 'Issue templates - eCookbook - Redmine'
+    get :new, params: { project_id: 1 }
+    assert_select 'head title', text: 'Add template - Issue templates - eCookbook - Redmine'
+    get :show, params: { id: 1, project_id: 1 }
+    assert_select 'head title', text: 'title1 - Issue templates - eCookbook - Redmine'
+  end
+
   def test_show_with_non_existing_template
     get :show, params: { id: 100, project_id: 1 }
     assert_response 404

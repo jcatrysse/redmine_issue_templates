@@ -30,6 +30,17 @@ class GlobalNoteTemplatesControllerTest < Redmine::ControllerTest
     assert GlobalNoteTemplate.exists?(1)
   end
 
+  def test_browser_titles_name_the_page
+    @request.session[:user_id] = 1
+
+    get :index
+    assert_select 'head title', text: 'Global Template for note - Redmine'
+    get :new
+    assert_select 'head title', text: 'Add template - Global Template for note - Redmine'
+    get :show, params: { id: 1 }
+    assert_select 'head title', text: 'global note template 1 - Global Template for note - Redmine'
+  end
+
   def test_admin_can_destroy_a_disabled_template
     @request.session[:user_id] = 1
     GlobalNoteTemplate.find(1).update_column(:enabled, false)

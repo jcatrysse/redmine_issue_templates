@@ -2,6 +2,7 @@
   <%= render partial: 'common/nodata', locals: { trackers: @project.trackers } %>
 
   <h2 class='issue_template_setting'><%= l(:issue_templates_settings, default: 'Issue Templates Setting') %></h2>
+  <% html_title(l(:issue_templates_settings)) %>
   <p></p>
   <div class='template_box'>
     <h2><%= l(:issue_templates_optional_settings, default: 'Templates Optional Settings') %></h2>

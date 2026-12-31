@@ -28,6 +28,7 @@
   <%= l(:issue_templates) %>: #<%= issue_template.id %> <%= issue_template.title %>
   <%= avatar(issue_template.author, size: '24') %>
 </h2>
+<% html_title(issue_template.title, l(:issue_templates)) %>
 
 <%= render partial: 'common/nodata', locals: { trackers: project.trackers } %>
 <% if authorize_for('issue_templates', 'update') %>

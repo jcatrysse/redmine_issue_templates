@@ -12,6 +12,7 @@
   <%= l(:global_note_templates) %>: #<%= note_template.id %> <%= note_template.name %>
   <%= avatar(note_template.author, size: '24') %>
 </h2>
+<% html_title(note_template.name, l(:global_note_templates)) %>
 
 <%= labelled_form_for :global_note_template,
                       note_template,

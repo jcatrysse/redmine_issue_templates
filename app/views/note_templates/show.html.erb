@@ -24,6 +24,7 @@
   <%= l(:note_template) %>: #<%= note_template.id %> <%= note_template.name %>
   <%= avatar(note_template.author, size: '24') %>
 </h2>
+<% html_title(note_template.name, l(:note_template)) %>
 
 <%= render partial: 'common/nodata', locals: { trackers: project.trackers } %>
 <% if authorize_for('note_templates', 'update') %>

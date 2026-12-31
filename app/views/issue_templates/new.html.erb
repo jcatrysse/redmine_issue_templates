@@ -4,6 +4,7 @@
                 action: 'index', project_id: project }, class: 'icon icon-template') %>
 </div>
 <h2 class='issue_template'><%=h "#{l(:issue_templates)} / #{l(:button_add)}" %></h2>
+<% html_title(l(:label_new_templates), l(:issue_templates)) %>
 <%= render partial: 'common/nodata', locals: { trackers: project.trackers } %>
 <% if project.trackers.any? %>
   <%= labelled_form_for :issue_template,  @issue_template,

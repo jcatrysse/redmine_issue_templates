@@ -4,6 +4,7 @@
                 action: 'index', project_id: project }, class: 'icon icon-template') %>
 </div>
 <h2 class='note_template'><%=h "#{l(:note_template)} / #{l(:button_add)}" %></h2>
+<% html_title(l(:label_new_templates), l(:note_template)) %>
 <% if project.trackers.any? %>
   <%= labelled_form_for :note_template,  @note_template,
                         url: { controller: 'note_templates', action: 'create', project_id: project },

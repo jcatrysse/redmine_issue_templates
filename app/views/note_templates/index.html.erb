@@ -1,4 +1,5 @@
 <h2 class='note_template'><%=h "#{l(:note_template)}" %></h2>
+<% html_title(l(:note_template)) %>
 <%= render partial: 'common/nodata', locals: { trackers: tracker_ids } %>
 <div class='contextual note_templates'>
   <%= link_to_if_authorized(sprite_icon('add', l(:label_new_templates)),

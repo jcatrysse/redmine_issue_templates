@@ -25,6 +25,12 @@ class IssueTemplatesSettingsControllerTest < Redmine::ControllerTest
     @project = Project.find(1)
   end
 
+  def test_browser_title_names_the_page
+    get :index, params: { project_id: @project }
+    assert_response :success
+    assert_select 'head title', text: 'Issue Templates Setting - eCookbook - Redmine'
+  end
+
   def test_update_without_permission
     Role.find(1).remove_permission! :manage_issue_templates
     post :edit, params: { project_id: @project,
