@@ -71,6 +71,7 @@ es:
   orphaned_templates: Plantillas sin tipo de petición
   orphaned_template: Plantilla sin tipo de petición
   label_template_applied: La plantilla de peticiones se ha aplicado. Puede deshacerlo con el enlace 'Revertir'.
+  label_template_applied_without_revert: La plantilla de peticiones se ha aplicado.
   label_hide_confirm_dialog_in_the_future: No volver a mostrar esta confirmación, reemplazar directamente.
   label_use_template_when_edit: Usar plantillas al editar una petición
   label_memo_help_message: Explique aquí cuándo se debe usar esta plantilla.

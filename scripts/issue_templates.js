@@ -16,11 +16,18 @@ axios.defaults.headers.common = {
   'X-CSRF-TOKEN' : document.querySelector('meta[name="csrf-token"]')?.getAttribute?.('content')
 };
 
+// Leaving the page aborts what is still loading: Firefox reports that, nobody waits for the answer.
+// By the message, because a timeout has the same code.
+axios.interceptors.response.use(null, (error) => (
+  error.message === 'Request aborted' ? new Promise(() => {}) : Promise.reject(error)
+));
+
 class ISSUE_TEMPLATE {
   constructor(config) {
     this.pulldownUrl = config.pulldownUrl;
     this.loadUrl = config.loadUrl;
     this.confirmMsg = config.confirmMessage;
+    this.confirmMsgWithoutRevert = config.confirmMessageWithoutRevert;
     this.shouldReplaced = config.shouldReplaced;
     this.generalTextYes = config.generalTextYes;
     this.generalTextNo = config.generalTextNo;
@@ -174,13 +181,13 @@ class ISSUE_TEMPLATE {
     } catch (e) {
       // do nothing.
     }
+    if (originalSubject.textContent.length > 0) {
+      document.getElementById('revert_template').classList.remove('disabled');
+    }
+
     // show message just after default template loaded.
     if (ns.confirmMsg && ns.shouldReplaced) {
       ns.showLoadedMessage(issueDescription);
-    }
-
-    if (originalSubject.textContent.length > 0) {
-      document.getElementById('revert_template').classList.remove('disabled');
     }
 
     ns.setRelatedLink(obj);
@@ -229,7 +236,8 @@ class ISSUE_TEMPLATE {
     }
 
     const messageElement = document.createElement('div');
-    messageElement.innerHTML = ns.confirmMsg;
+    const canRevert = !document.getElementById('revert_template').classList.contains('disabled');
+    messageElement.innerHTML = canRevert ? ns.confirmMsg : ns.confirmMsgWithoutRevert;
     messageElement.classList.add('flash_message');
     messageElement.classList.add('fadeout');
 

@@ -113,4 +113,42 @@ feature 'Template fixes', js: true do
     expect(page).to have_field('issue_description', with: 'My text')
     expect(page.evaluate_script('CKEDITOR.instances.issue_description.data')).to eq 'My text'
   end
+
+  # The link is off while there was no subject to go back to
+  scenario 'The message about an applied template names Revert only when that link works' do
+    applied = '#template_status-area .flash_message'
+    visit new_project_issue_path(Project.find('ecookbook'))
+    select 'Fix template', from: 'issue_template'
+    expect(page).to have_css(applied, exact_text: 'Issue template is applied.', visible: :all)
+    expect(page).to have_css('#revert_template.disabled')
+
+    visit new_project_issue_path(Project.find('ecookbook'))
+    fill_in 'issue_subject', with: 'My subject'
+    select 'Fix template', from: 'issue_template'
+    expect(page).to have_css(applied, text: "You can revert with click 'Revert' link.", visible: :all)
+    expect(page).to have_no_css('#revert_template.disabled')
+  end
+
+  # Firefox aborts the requests of a page that is left, and axios made an error of that
+  scenario 'An aborted request is no error, one that times out or is refused still is' do
+    visit new_project_issue_path(Project.find('ecookbook'))
+    expect(page).to have_css('#issue_template option', text: 'Fix template')
+    page.execute_script(<<~JS)
+      window.failures = [];
+      window.addEventListener('unhandledrejection', event => window.failures.push(event.reason.message));
+      const send = XMLHttpRequest.prototype.send;
+      const answers = [
+        function (body) { send.call(this, body); this.abort(); },
+        function () { this.dispatchEvent(new ProgressEvent('timeout')); },
+        send
+      ];
+      XMLHttpRequest.prototype.send = function (body) { answers.shift().call(this, body); };
+      const option = document.querySelector('#issue_template optgroup > option');
+      option.value = '0';
+      option.selected = true;
+      answers.slice().forEach(() => option.parentElement.parentElement.dispatchEvent(new Event('change')));
+    JS
+    expect(page).to have_css('body') { page.evaluate_script('window.failures.length') == 2 }
+    expect(page.evaluate_script('window.failures')).to eq ['timeout exceeded', 'Request failed with status code 404']
+  end
 end

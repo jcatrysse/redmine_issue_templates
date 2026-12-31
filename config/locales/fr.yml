@@ -70,6 +70,7 @@ fr:
   orphaned_templates: Gabarits sans tracker
   orphaned_template: Gabarit sans tracker
   label_template_applied: Le gabarit de demande est appliqué. Le lien « Rétablir » permet d'annuler.
+  label_template_applied_without_revert: Le gabarit de demande est appliqué.
   label_hide_confirm_dialog_in_the_future: Ne plus afficher cette confirmation, remplacer directement.
   label_use_template_when_edit: Utiliser les gabarits lors de la modification d'une demande
   label_memo_help_message: Expliquez ici quand ce gabarit doit être utilisé.

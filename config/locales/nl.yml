@@ -59,6 +59,7 @@ nl:
   orphaned_templates: "Sjablonen zonder tracker"
   orphaned_template: "Sjabloon zonder tracker"
   label_template_applied: "Het issuesjabloon is toegepast. Met de link 'Terugdraaien' maakt u dit ongedaan."
+  label_template_applied_without_revert: "Het issuesjabloon is toegepast."  # label_template_applied
   label_hide_confirm_dialog_in_the_future: "Deze bevestiging voortaan niet meer tonen, gewoon overschrijven."  # label_confirmation
   label_template_for_note: "Sjabloon voor notitie"
   label_use_template_when_edit: "Sjablonen gebruiken bij het bewerken van een issue"
