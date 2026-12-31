@@ -57,9 +57,8 @@ feature 'Update template', js: true do
     scenario 'Cannot edit the template, only view it' do
       visit_log_user(user)
       visit "/projects/#{project.identifier}/note_templates/#{template.id}"
-      sleep(0.2)
-      expect(page).to have_no_selector('div#edit-note_template')
       expect(page).to have_selector('div#view-note_template')
+      expect(page).to have_no_selector('div#edit-note_template')
     end
   end
 
@@ -73,7 +72,6 @@ feature 'Update template', js: true do
     scenario 'Can edit the template, and view it' do
       visit_log_user(user)
       visit "/projects/#{project.identifier}/note_templates/#{template.id}"
-      sleep(0.2)
       expect(page).to have_selector('div#edit-note_template')
       expect(page).to have_no_selector('div#view-note_template')
     end

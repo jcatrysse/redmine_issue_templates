@@ -44,8 +44,18 @@ feature 'Template fixes', js: true do
       document.getElementById('issue-form').submit();
     JS
     expect(page).to have_css('#errorExplanation')
-    sleep(1)
-    expect(page.find('#issue_description').value).to eq 'Typed text'
+    wait_for_loaded_template
+    expect(page).to have_field('issue_description', with: 'Typed text')
+  end
+
+  # The page fetches the default template again after the error, and then has to leave it alone
+  def wait_for_loaded_template
+    page.evaluate_async_script(<<~JS)
+      const done = arguments[0];
+      new PerformanceObserver((list) => {
+        if (list.getEntries().some(entry => entry.name.includes('/issue_templates/load'))) setTimeout(done, 0);
+      }).observe({ type: 'resource', buffered: true });
+    JS
   end
 
   scenario 'A template chosen after a refused new issue is still applied' do
