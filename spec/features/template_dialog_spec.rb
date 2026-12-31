@@ -19,6 +19,8 @@ feature 'Dialogs to choose a template', js: true do
   before do
     User.find_by(login: 'jsmith').update(mail: 'jsmith@badge.example.com', password: 'password')
     assign_template_priv(role, add_permission: :show_issue_templates)
+    # redmine_view_issue_description shows an issue only to roles with its own permission
+    assign_template_priv(role, add_permission: :view_issue_description) if Redmine::Plugin.installed?(:redmine_view_issue_description)
     log_user('jsmith', 'password')
   end
 
