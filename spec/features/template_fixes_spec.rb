@@ -28,6 +28,7 @@ feature 'Template fixes', js: true do
   end
 
   after do
+    page.driver.browser.manage.window.resize_to(1280, 800)
     page.execute_script 'window.close();'
   end
 
@@ -150,5 +151,26 @@ feature 'Template fixes', js: true do
     JS
     expect(page).to have_css('body') { page.evaluate_script('window.failures.length') == 2 }
     expect(page.evaluate_script('window.failures')).to eq ['timeout exceeded', 'Request failed with status code 404']
+  end
+
+  scenario 'The label of the description is in sight on a phone without the right to edit' do
+    role.remove_permission! :edit_issue_templates
+    note_template = NoteTemplate.create!(project_id: 1, tracker_id: 1, author_id: 2, name: 'Fix note',
+                                         description: 'Note text', enabled: true, visibility: :open)
+    page.driver.browser.manage.window.resize_to(400, 800)
+    [project_issue_template_path(Project.find('ecookbook'), template),
+     project_note_template_path(Project.find('ecookbook'), note_template)].each do |path|
+      visit path
+      label = find('fieldset.issue :is(label, strong)', exact_text: I18n.t(:issue_description))
+      expect(label.evaluate_script('this.getBoundingClientRect().left')).to be >= 0
+    end
+  end
+
+  # An icon of Redmine takes the color of the text; the background picture stayed dark on dark
+  scenario 'The filter of the template dialog has an icon in the color of the text' do
+    visit new_project_issue_path(Project.find('ecookbook'))
+    find('#link_template_dialog').click
+    expect(page).to have_css('.template_search_filter_field svg.icon-svg use[href*="#icon--search"]', visible: :all)
+    expect(find('#template_search_filter').style('background-image')['background-image']).to eq 'none'
   end
 end

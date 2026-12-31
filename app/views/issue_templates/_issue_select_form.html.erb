@@ -43,7 +43,10 @@
         <label for='template_search_filter'>
           <%=h l(:label_filter_template, default: 'Filter template:') %>
         </label>
-        <input type='text' name='template_search_filter' id='template_search_filter' class='autocomplete'>
+        <span class='template_search_filter_field'>
+          <%= sprite_icon('search') %>
+          <input type='text' name='template_search_filter' id='template_search_filter'>
+        </span>
       </div>
       <div id='filtered_templates_list'></div>
     </div>

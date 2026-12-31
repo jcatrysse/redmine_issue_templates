@@ -409,6 +409,23 @@ a.icon-help:hover .tooltip-area {
     margin-bottom: 8px;
 }
 
+.template_search_filter_field {
+    position: relative;
+    display: inline-block;
+}
+
+.template_search_filter_field .icon-svg {
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.template_search_filter_field #template_search_filter {
+    padding-left: 28px;
+}
+
 /*--------- for Flash message --------*/
 .fadeout {
     animation : fadeOut 5s;
