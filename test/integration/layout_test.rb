@@ -73,6 +73,18 @@ class LayoutTest < Redmine::IntegrationTest
     end
   end
 
+  def test_template_actions_on_the_issue_form_work_with_the_keyboard
+    Project.find('ecookbook').enabled_modules.create!(name: 'issue_templates')
+    log_user('admin', 'admin')
+
+    get '/projects/ecookbook/issues/new'
+    assert_response :success
+    assert_select '#template_area a#erase_template[href="#"]', 'Clear subject and description text'
+    assert_select '#template_area a#revert_template[href="#"]'
+    assert_select '#template_area button#overwrite_yes[type=button]', 'Yes'
+    assert_select '#template_area button#overwrite_no[type=button]', 'No'
+  end
+
   def test_global_template_pages_belong_to_the_administration
     log_user('admin', 'admin')
 

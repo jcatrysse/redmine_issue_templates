@@ -19,10 +19,10 @@
           <span class='tooltip-area' id='template-help-message-area'></span>
         </a>
     <% end %>
-    <a class='icon icon-erase' title='<%= l(:erase_issue_subject_and_description, default: 'Erase') %>' id='erase_template'><%= sprite_icon('clear-query') %>
+    <a class='icon icon-erase' href='#' title='<%= l(:erase_issue_subject_and_description, default: 'Erase') %>' id='erase_template'><%= sprite_icon('clear-query') %>
       <%= l(:erase_issue_subject_and_description, default: 'Erase') %>
     </a>
-    <a class='icon icon-reload disabled' title='<%= l(:revert_before_applying_template, default: 'Revert') %>'
+    <a class='icon icon-reload disabled' href='#' title='<%= l(:revert_before_applying_template, default: 'Revert') %>'
        id='revert_template' disabled='disabled'><%= sprite_icon('reload') %>
       <%= l(:revert_before_applying_template, default: 'Revert') %>
     </a>
@@ -62,8 +62,8 @@
       </p>
       <div class='footer_wrapper'>
         <div class='popup_footer' style='text-align: center;'>
-          <i id='overwrite_yes' class='overwrite_confirm_btn'><%=h l(:general_text_Yes) %></i>
-          <i id='overwrite_no' class='overwrite_confirm_btn'><%=h l(:general_text_No) %></i>
+          <button type='button' id='overwrite_yes' class='overwrite_confirm_btn'><%=h l(:general_text_Yes) %></button>
+          <button type='button' id='overwrite_no' class='overwrite_confirm_btn'><%=h l(:general_text_No) %></button>
         </div>
       </div>
     </div>
@@ -108,10 +108,12 @@
 
     // revert template
     document.getElementById('revert_template').addEventListener('click', (event) => {
+      event.preventDefault()
       templateNS.revertAppliedTemplate()
     })
 
     document.getElementById('erase_template').addEventListener('click', (event) => {
+      event.preventDefault()
       templateNS.eraseSubjectAndDescription()
     })
 
