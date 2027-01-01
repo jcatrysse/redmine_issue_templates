@@ -1,4 +1,4 @@
-// Project issue templates: the list, the sidebar links on the issue list, creating (with a
+// Project issue templates: the list, the project menu on the issue list, creating (with a
 // validation error), editing, copying, disabling and deleting a template, the orphaned
 // templates list; refused without the permission, for non-members, and across projects.
 import fs from 'node:fs';
@@ -25,8 +25,9 @@ if (await t.page.locator('#content', { hasText: 'E2E private template' }).count(
 await t.shot('list', 'The project\'s templates per tracker, with the global templates for this project below');
 
 await t.go(`/projects/${P}/issues`);
-if (!(await t.page.locator('#sidebar h3', { hasText: 'Issue template' }).count())) fail('issue list sidebar misses the template links');
-await t.shot('sidebar', 'The issue list sidebar links to the issue and note templates');
+if (!(await t.page.locator('#main-menu a.issue-templates').count())) fail('the project menu misses the templates');
+if (await t.page.locator('#sidebar h3', { hasText: 'template' }).count()) fail('the issue list sidebar repeats the template links');
+await t.shot('issue-list', 'The project menu leads to the templates, the sidebar of the issue list does not repeat it');
 
 const title = `E2E created ${Date.now()}`;
 await t.go(`/projects/${P}/issue_templates/new`);
@@ -106,8 +107,8 @@ await t.login('reporter');
 await t.go(`/projects/${P}/issue_templates`, { status: 403 });
 await t.shot('reporter-refused', 'Without show_issue_templates the template list is refused (403)');
 await t.go(`/projects/${P}/issues`);
-if (await t.page.locator('#sidebar h3', { hasText: 'Issue template' }).count()) fail('reporter sees the template links in the sidebar');
-await t.shot('reporter-sidebar', 'Without the permission the issue list sidebar has no template links');
+if (await t.page.locator('#main-menu a.issue-templates').count()) fail('reporter sees the templates in the project menu');
+await t.shot('reporter-issue-list', 'Without the permission the project menu has no templates');
 
 await t.login('outsider');
 await t.go('/projects/e2e-private/issue_templates', { status: 403 });

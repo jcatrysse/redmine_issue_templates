@@ -56,7 +56,7 @@ feature 'IssueTemplate', js: true do
     end
   end
 
-  feature 'view fook for issues_sidebar' do
+  feature 'Links on the issue list' do
     given(:issue_template) { FactoryBot.create(:issue_template) }
     given!(:enabled_module) { FactoryBot.create(:enabled_module) }
     context 'When user has no priv to use issue template' do
@@ -67,7 +67,7 @@ feature 'IssueTemplate', js: true do
       end
 
       scenario 'Link to issue template list is not displayed.' do
-        expect(page).not_to have_selector('h3', text: I18n.t('issue_template'))
+        expect(page).not_to have_selector('#main-menu a.issue-templates')
       end
     end
 
@@ -83,7 +83,8 @@ feature 'IssueTemplate', js: true do
         visit project_issues_path(Project.find('ecookbook'))
         expect(page).to have_current_path(project_issues_path(Project.find('ecookbook')), wait: 5)
 
-        expect(page).to have_selector('h3', text: I18n.t('issue_template'))
+        expect(page).to have_selector('#main-menu a.issue-templates')
+        expect(page).not_to have_selector('#sidebar h3', text: I18n.t('issue_template'))
       end
     end
   end

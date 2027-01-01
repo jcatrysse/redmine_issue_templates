@@ -36,6 +36,23 @@ class LayoutTest < Redmine::IntegrationTest
     assert_response :success
   end
 
+  # The project menu leads to the templates, and each of their pages to both lists
+  def test_sidebar_of_the_issues_does_not_repeat_the_template_links
+    Project.find('ecookbook').enabled_modules.create!(name: 'issue_templates')
+    log_user('admin', 'admin')
+    %w[/projects/ecookbook/issues /issues/1].each do |path|
+      get path
+      assert_response :success
+      assert_select '#sidebar'
+      assert_select '#sidebar a[href*="_templates"]', 0, path
+      assert_select '#main-menu a.issue-templates[href="/projects/ecookbook/issue_templates"]'
+    end
+    get '/projects/ecookbook/issue_templates'
+    %w[issue_templates note_templates].each do |list|
+      assert_select %(#content .template_links a[href="/projects/ecookbook/#{list}"])
+    end
+  end
+
   # Redmine 7: icons from the SVG sprite, no legacy raster stylesheet (decision of 2026-10-07)
   def test_plugin_screens_use_svg_sprite_icons
     Project.find('ecookbook').enabled_modules.create!(name: 'issue_templates')

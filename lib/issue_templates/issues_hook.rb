@@ -37,8 +37,6 @@ module IssueTemplates
       )
     end
 
-    render_on :view_issues_sidebar_queries_bottom, partial: 'issue_templates/issue_template_link'
-
     private
 
     def existing_issue?(issue)

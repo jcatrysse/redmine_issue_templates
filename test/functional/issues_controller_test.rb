@@ -56,15 +56,15 @@ class IssuesControllerTest < Redmine::ControllerTest
     assert_response :success
     assert_select 'div#template_area select#issue_template', false,
                   'Action index should not contain template select pulldown.'
-    assert_select 'h3', text: I18n.t('issue_template')
+    assert_select 'h3', count: 0, text: I18n.t('issue_template')
     assert_select 'a', { href: "/projects/#{@project}/issue_templates/new" }, false
   end
 
   def test_index_with_edit_permission
     Role.find(1).add_permission! :edit_issue_templates
     get :index, params: { project_id: @project.id }
-    assert_select 'h3', text: I18n.t('issue_template')
-    assert_select 'a', href: "/projects/#{@project}/issue_templates/new"
+    assert_select 'h3', count: 0, text: I18n.t('issue_template')
+    assert_select "a[href='#{new_project_issue_template_path(@project)}']", 0
   end
 
   def test_new
