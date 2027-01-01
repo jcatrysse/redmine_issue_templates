@@ -64,8 +64,12 @@ module IssueTemplates
       IssueTemplateSetting.find_or_create(project_id)
     end
 
+    # Not on the issue list and the project overview: nothing there uses the script.
     def need_template_js?(controller)
-      CONTROLLERS.include?(controller.class.name)
+      name = controller.class.name
+      CONTROLLERS.include?(name) &&
+        !(name == 'IssuesController' && controller.action_name == 'index') &&
+        !(name == 'ProjectsController' && controller.action_name == 'show')
     end
 
     def plugin_setting

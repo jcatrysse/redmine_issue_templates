@@ -85,6 +85,21 @@ class LayoutTest < Redmine::IntegrationTest
     assert_select '#template_area button#overwrite_no[type=button]', 'No'
   end
 
+  # The script is large and only the pages with a template or an issue form use it
+  def test_script_is_loaded_only_where_it_is_used
+    Project.find('ecookbook').enabled_modules.create!(name: 'issue_templates')
+    log_user('admin', 'admin')
+
+    pages = { '/projects/ecookbook/issues' => 0, '/issues' => 0, '/projects/ecookbook' => 0,
+              '/projects/ecookbook/issues/new' => 1, '/issues/1' => 1, '/projects/ecookbook/settings' => 1,
+              '/projects/ecookbook/issue_templates' => 1, '/global_issue_templates' => 1 }
+    pages.each do |page, count|
+      get page
+      assert_response :success
+      assert_select 'script[type=module][src*="issue_templates"]', { count: count }, page
+    end
+  end
+
   def test_global_template_pages_belong_to_the_administration
     log_user('admin', 'admin')
 
