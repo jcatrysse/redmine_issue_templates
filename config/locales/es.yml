@@ -32,7 +32,7 @@ es:
   label_inherited_templates: "Plantillas heredadas"
   no_issue_templates_for_this_project: "No se han definido plantillas de peticiones para este proyecto."
   link_to_index_edit_template: "Ver/Editar plantillas de peticiones"
-  erase_issue_subject_and_description: "Borrar el Asunto y la Descripción."
+  erase_issue_subject_and_description: "Borrar el Asunto y la Descripción"
   unused_tracker_at_this_project: "NOTA: Este Tipo de Petición no está definido para este proyecto. Por favor, cambie la configuración de la plantilla, si es necesario."
   label_enabledshaing_help_message: "Si está marcada, la plantilla podrá ser compartida con los sub-proyectos descendientes. (También debe ser activada la opción de heredar plantillas en los proyectos hijos.)"
   label_should_replaced: "Reemplazar Asunto y Descripción"

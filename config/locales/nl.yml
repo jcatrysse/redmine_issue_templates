@@ -34,7 +34,7 @@ nl:
   label_inherited_templates: "Geërfde sjablonen"                    # field_inherit_members
   no_issue_templates_for_this_project: "Voor dit project zijn geen issuesjablonen gedefinieerd."
   link_to_index_edit_template: "Lijst met issuesjablonen / sjablonen bewerken"
-  erase_issue_subject_and_description: "Onderwerp en beschrijving leegmaken."  # button_clear
+  erase_issue_subject_and_description: "Onderwerp en beschrijving leegmaken"  # button_clear
   unused_tracker_at_this_project: "LET OP: deze tracker wordt in dit project niet gebruikt. Pas zo nodig de instellingen van het sjabloon aan."
   label_enabledshaing_help_message: "Als dit aanstaat, kan het sjabloon met de subprojecten gedeeld worden. (Schakel in het subproject ook het erven van sjablonen in.)"
   label_should_replaced: "Onderwerp en beschrijving vervangen"
