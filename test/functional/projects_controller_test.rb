@@ -42,10 +42,14 @@ class ProjectsControllerTest < Redmine::ControllerTest
       assert_select 'a.icon-add[href=?]', '/projects/ecookbook/issue_templates/new'
       assert_select 'a.icon-add[href=?]', '/projects/ecookbook/note_templates/new'
       assert_select '#issue_templates_list a.icon-edit[href=?]', '/projects/ecookbook/issue_templates/1'
-      assert_select '#issue_templates_list a.icon-del[href=?][data-method=delete]', '/projects/ecookbook/issue_templates/1'
+      # template 2 is disabled and can be deleted; template 1 is enabled, its Delete is shown disabled
+      assert_select '#issue_templates_list a.icon-del[href=?][data-method=delete]', '/projects/ecookbook/issue_templates/2'
+      assert_select '#issue_templates_list a.icon-del[href=?]', '/projects/ecookbook/issue_templates/1', 0
+      assert_select '#issue_templates_list a.icon-del[disabled]:not([href])[title=?]', I18n.t(:enabled_template_cannot_destroy)
       # open to everybody: note template 4
       assert_select '#note_templates_list a.icon-edit[href=?]', '/projects/ecookbook/note_templates/4'
-      assert_select '#note_templates_list a.icon-del[href=?][data-method=delete]', '/projects/ecookbook/note_templates/4'
+      assert_select '#note_templates_list a.icon-del[href=?]', '/projects/ecookbook/note_templates/4', 0
+      assert_select '#note_templates_list a.icon-del[disabled]:not([href])[title=?]', I18n.t(:enabled_template_cannot_destroy)
       assert_select '#issue_templates_list span.sort-handle'
       assert_select 'form#issue_templates_settings', 0
     end

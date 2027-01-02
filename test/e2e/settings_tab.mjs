@@ -117,13 +117,16 @@ await onTab('after delete');
 if (await t.page.locator('#issue_templates_list', { hasText: title }).count()) fail('deleted template still listed');
 await t.shot('templater-deleted', 'Deleting a disabled template from its row on the tab: back on the tab, the template is gone');
 
-const enabled = t.page.locator('#issue_templates_list tr', { hasText: 'E2E bug minimal' });
-await enabled.locator('a.icon-del').click();
-await t.settle();
+const enabled = t.page.locator('#issue_templates_list tr', { hasText: 'E2E bug minimal' }).locator('a.icon-del');
+if ((await enabled.getAttribute('disabled')) === null || (await enabled.getAttribute('href')) !== null) fail('Delete of an enabled template is not disabled');
+if (!/disable this before deleting/.test(await enabled.getAttribute('title') || '')) fail('the disabled Delete does not say why');
+await enabled.hover();
+await enabled.click({ force: true });
+await t.page.waitForTimeout(500);
 t.check('delete enabled');
-await flash('error', /disabled/i, 'delete enabled template');
-await onTab('refused delete');
-await t.shot('templater-delete-refused', 'Deleting an enabled template is refused on the tab: the error says to disable it first');
+await onTab('disabled delete');
+if (!(await t.page.locator('#issue_templates_list', { hasText: 'E2E bug minimal' }).count())) fail('the enabled template is gone');
+await t.shot('templater-delete-disabled', 'For an enabled template the Delete in its row is disabled, its tooltip says to disable the template first (as on the template page)', { full: false });
 
 const note = `E2E tab note ${Date.now()}`;
 await t.page.click('#tab-content-issue_templates a.icon-add[href$="/note_templates/new"]');

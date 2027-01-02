@@ -63,7 +63,12 @@
                   <%= reorder_handle(issue_template, url: project_issue_template_path(project, issue_template)) %>
                   <%= link_to sprite_icon('edit', l(:button_edit)), project_issue_template_path(project, issue_template),
                               class: 'icon icon-edit' %>
-                  <%= delete_link project_issue_template_path(project, issue_template) %>
+                  <% if issue_template.enabled? %>
+                    <%= content_tag :a, sprite_icon('del', l(:button_delete)), class: 'icon icon-del', disabled: 'disabled',
+                                    title: l(:enabled_template_cannot_destroy) %>
+                  <% else %>
+                    <%= delete_link project_issue_template_path(project, issue_template) %>
+                  <% end %>
                 </td>
               <% end %>
             </tr>

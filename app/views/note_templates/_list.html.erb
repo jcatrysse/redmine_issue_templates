@@ -56,7 +56,12 @@
                   <%= reorder_handle(note_template, url: project_note_template_path(project, note_template)) %>
                   <%= link_to sprite_icon('edit', l(:button_edit)), project_note_template_path(project, note_template),
                               class: 'icon icon-edit' %>
-                  <%= delete_link project_note_template_path(project, note_template) %>
+                  <% if note_template.enabled? %>
+                    <%= content_tag :a, sprite_icon('del', l(:button_delete)), class: 'icon icon-del', disabled: 'disabled',
+                                    title: l(:enabled_template_cannot_destroy) %>
+                  <% else %>
+                    <%= delete_link project_note_template_path(project, note_template) %>
+                  <% end %>
                 </td>
               <% end %>
             </tr>
