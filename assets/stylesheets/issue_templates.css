@@ -66,6 +66,7 @@ option.global {
 }
 
 .template_box {
+    container-type: inline-size;
     padding: 6px;
     margin-bottom: 10px;
     color: var(--oc-gray-7, #505050);
@@ -213,14 +214,8 @@ a.icon.icon-del[disabled=disabled] {
 
 /*------------ for responsive -----------------*/
 
-@media (max-width: 899px) {
-    /* the second column is the name of the template */
-    #orphaned_templates>table>thead>tr>th.hideable:not(:nth-child(2)) {
-        display: none;
-    }
-    #orphaned_templates>table>tbody>tr>td.hideable:not(:nth-child(2)) {
-        display: none;
-    }
+/* by the width of the list, not of the window: a theme's sidebar can make the content narrow */
+@container (max-width: 899px) {
     #content div.template_box>table>thead>tr>th.hideable:not(:nth-child(2)) {
         display: none;
     }
@@ -230,6 +225,16 @@ a.icon.icon-del[disabled=disabled] {
     #content div.template_box>table>thead>tr>th,
     #content div.template_box>table>tbody>tr>td.template_title {
         white-space: normal;
+    }
+}
+
+@media (max-width: 899px) {
+    /* the second column is the name of the template */
+    #orphaned_templates>table>thead>tr>th.hideable:not(:nth-child(2)) {
+        display: none;
+    }
+    #orphaned_templates>table>tbody>tr>td.hideable:not(:nth-child(2)) {
+        display: none;
     }
     div.template_links {
         flex-wrap: wrap;
