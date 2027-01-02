@@ -1,6 +1,6 @@
 # smoke
 
-Run 2027-01-02T14:14:21.260Z against http://127.0.0.1:3000.
+Run 2027-01-02T15:16:12.382Z against http://127.0.0.1:3000.
 
 | screenshot | user | URL | shows |
 |---|---|---|---|
