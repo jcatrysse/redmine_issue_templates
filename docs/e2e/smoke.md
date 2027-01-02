@@ -1,6 +1,6 @@
 # smoke
 
-Run 2026-10-27T19:10:02.156Z against http://127.0.0.1:3000.
+Run 2027-01-02T14:14:21.260Z against http://127.0.0.1:3000.
 
 | screenshot | user | URL | shows |
 |---|---|---|---|
@@ -21,12 +21,12 @@ Run 2026-10-27T19:10:02.156Z against http://127.0.0.1:3000.
 | ![](smoke-15.png) | admin | `/global_issue_templates/1` | /global_issue_templates/1 (HTTP 200) |
 | ![](smoke-16.png) | admin | `/projects/e2e-project/issue_templates/list_templates` | /projects/e2e-project/issue_templates/list_templates (HTTP 404) |
 | ![](smoke-17.png) | admin | `/projects/e2e-project/issue_templates/orphaned_templates` | /projects/e2e-project/issue_templates/orphaned_templates (HTTP 200) |
-| ![](smoke-18.png) | admin | `/projects/e2e-project/issue_templates` | /projects/e2e-project/issue_templates (HTTP 200) |
+| ![](smoke-18.png) | admin | `/projects/e2e-project/settings/issue_templates` | /projects/e2e-project/issue_templates (HTTP 200) |
 | ![](smoke-19.png) | admin | `/projects/e2e-project/issue_templates/new` | /projects/e2e-project/issue_templates/new (HTTP 200) |
 | ![](smoke-20.png) | admin | `/projects/e2e-project/issue_templates/1` | /projects/e2e-project/issue_templates/1 (HTTP 200) |
-| ![](smoke-21.png) | admin | `/projects/e2e-project/issue_templates_settings/1/edit` | /projects/e2e-project/issue_templates_settings/1/edit (HTTP 406) |
-| ![](smoke-22.png) | admin | `/projects/e2e-project/issue_templates_settings` | /projects/e2e-project/issue_templates_settings (HTTP 200) |
-| ![](smoke-23.png) | admin | `/projects/e2e-project/note_templates` | /projects/e2e-project/note_templates (HTTP 200) |
+| ![](smoke-21.png) | admin | `/projects/e2e-project/settings/issue_templates` | /projects/e2e-project/issue_templates_settings/1/edit (HTTP 200) |
+| ![](smoke-22.png) | admin | `/projects/e2e-project/settings/issue_templates` | /projects/e2e-project/issue_templates_settings (HTTP 200) |
+| ![](smoke-23.png) | admin | `/projects/e2e-project/settings/issue_templates` | /projects/e2e-project/note_templates (HTTP 200) |
 | ![](smoke-24.png) | admin | `/projects/e2e-project/note_templates/new` | /projects/e2e-project/note_templates/new (HTTP 200) |
 | ![](smoke-25.png) | admin | `/projects/e2e-project/note_templates/1` | /projects/e2e-project/note_templates/1 (HTTP 200) |
 | ![](smoke-26.png) | admin | `/issue_templates/load_selectable_fields` | /issue_templates/load_selectable_fields (HTTP 406) |
