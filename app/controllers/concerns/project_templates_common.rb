@@ -13,14 +13,12 @@ module ProjectTemplatesCommon
   end
 
   def destroy
-    unless template.destroy
+    if template.destroy
+      flash[:notice] = l(:notice_successful_delete)
+    else
       flash[:error] = l(:enabled_template_cannot_destroy)
-      redirect_to action: :show, project_id: @project, id: template
-      return
     end
-
-    flash[:notice] = l(:notice_successful_delete)
-    redirect_to action: 'index', project_id: @project
+    redirect_to settings_tab_path
   end
 
   def save_and_flash(message, action_on_failure)
@@ -50,14 +48,30 @@ module ProjectTemplatesCommon
     plugin_setting['apply_global_template_to_all_projects'].to_s == 'true'
   end
 
+  # Settings in the project menu for whoever manages the templates, where their tab is.
+  def current_menu_item
+    IssueTemplatesSettingsTabHelper.visible?(@project) ? :settings : super
+  end
+
   private
+
+  def settings_tab_path
+    settings_project_path(@project, tab: IssueTemplatesSettingsTabHelper::TAB_NAME)
+  end
+
+  # The read-only list for whoever may only read the templates, the settings tab for the others.
+  def render_index_html
+    return redirect_to(settings_tab_path) if IssueTemplatesSettingsTabHelper.visible?(@project)
+
+    render layout: !request.xhr?, locals: { listing: ProjectTemplateListing.new(@project) }
+  end
 
   def template
     raise NotImplementedError, "You must implement #{self.class}##{__method__}"
   end
 
   def location_after_save
-    { action: 'show', id: template.id, project_id: @project }
+    settings_tab_path
   end
 
   def find_user

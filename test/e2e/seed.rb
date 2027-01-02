@@ -11,6 +11,7 @@
 #   e2e-sub      public subproject of e2e-project that inherits the shared templates
 #   e2e-private  Bug: "E2E private template", note template "E2E private note" (open)
 #   global       "E2E global template" (Bug) and "E2E global note" (open), both for e2e-project
+#   users        templater (edit and manage templates) and reader (show templates) in e2e-project
 
 admin = User.find_by!(login: 'admin')
 User.current = admin
@@ -96,6 +97,26 @@ if Redmine::AccessControl.permission(:view_issue_description)
   reporter_role&.add_permission!(:view_issue_description) unless reporter_role&.has_permission?(:view_issue_description)
 end
 
+# the settings tab scenario: members of e2e-project with only the plugin's permissions (no edit_project)
+#   templater  edit_issue_templates and manage_issue_templates
+#   reader     show_issue_templates
+password = ENV.fetch('RMP_USER_PASSWORD', ENV.fetch('RMP_ADMIN_PASSWORD', 'Redmine7Test!'))
+issue_permissions = %i[view_issues add_issues add_issue_notes]
+issue_permissions << :view_issue_description if Redmine::AccessControl.permission(:view_issue_description)
+{ 'templater' => ['E2E templates', %i[edit_issue_templates manage_issue_templates]],
+  'reader' => ['E2E template reader', %i[show_issue_templates]] }.each do |login, (role_name, permissions)|
+  role = Role.find_by(name: role_name) || Role.new(name: role_name, assignable: true)
+  role.permissions = issue_permissions + permissions
+  role.save!
+  user = User.find_by(login: login) ||
+         User.new(login: login, firstname: login.capitalize, lastname: 'E2E', mail: "#{login}@example.net")
+  user.password = user.password_confirmation = password
+  user.must_change_passwd = false
+  user.status = User::STATUS_ACTIVE
+  user.save!(validate: false)
+  Member.create!(principal: user, project: project, roles: [role]) unless Member.exists?(user_id: user.id, project_id: project.id)
+end
+
 # the REST API scenario
 Setting.rest_api_enabled = '1'
 
@@ -108,7 +129,7 @@ ids = {
   global_note_templates: GlobalNoteTemplate.pluck(:name, :id).to_h,
   projects: Project.where(identifier: %w[e2e-project e2e-private e2e-sub]).pluck(:identifier, :id).to_h,
   trackers: Tracker.pluck(:name, :id).to_h,
-  users: User.where(login: %w[admin manager reporter outsider]).pluck(:login, :id).to_h,
+  users: User.where(login: %w[admin manager reporter outsider templater reader]).pluck(:login, :id).to_h,
   custom_fields: IssueCustomField.where(name: ['E2E component', 'E2E severity']).pluck(:name, :id).to_h
 }
 File.write(Rails.root.join('tmp', 'e2e-issue-templates.json'), JSON.pretty_generate(ids))

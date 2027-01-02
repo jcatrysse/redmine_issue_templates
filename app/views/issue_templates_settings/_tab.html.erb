@@ -1,0 +1,33 @@
+<% listing = ProjectTemplateListing.new(@project) %>
+<%= render partial: 'common/nodata', locals: { trackers: listing.tracker_ids } %>
+
+<% if authorize_for('issue_templates', 'show') %>
+  <h3><%= l(:issue_template) %></h3>
+  <% if authorize_for('issue_templates', 'new') %>
+    <p><%= link_to sprite_icon('add', l(:label_new_templates)), new_project_issue_template_path(@project),
+                   class: 'icon icon-add' %></p>
+  <% end %>
+  <%= render partial: 'issue_templates/list', locals: { project: @project, listing: listing } %>
+
+  <h3><%= l(:note_template) %></h3>
+  <% if authorize_for('note_templates', 'new') %>
+    <p><%= link_to sprite_icon('add', l(:label_new_templates)), new_project_note_template_path(@project),
+                   class: 'icon icon-add' %></p>
+  <% end %>
+  <%= render partial: 'note_templates/list', locals: { project: @project, listing: listing } %>
+<% end %>
+
+<% if authorize_for('issue_templates_settings', 'edit') %>
+  <%# collapsed below the lists: core's default focus would jump to its text area at the bottom %>
+  <% collapsed = authorize_for('issue_templates', 'show') %>
+  <fieldset id='issue_templates_optional_settings' class='collapsible<%= ' collapsed' if collapsed %>'>
+    <legend onclick='toggleFieldset(this);' class='icon icon-<%= collapsed ? 'collapsed' : 'expanded' %>'>
+      <%= sprite_icon(collapsed ? 'angle-right' : 'angle-down', rtl: collapsed) %>
+      <%= l(:issue_templates_optional_settings) %>
+    </legend>
+    <%= content_tag(:div, style: (collapsed ? 'display: none;' : nil)) do %>
+      <%= render partial: 'issue_templates_settings/form',
+                 locals: { project: @project, setting: IssueTemplateSetting.find_or_create(@project.id) } %>
+    <% end %>
+  </fieldset>
+<% end %>

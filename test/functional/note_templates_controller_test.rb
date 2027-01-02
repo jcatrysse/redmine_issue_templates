@@ -39,30 +39,50 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
   end
 
   def test_browser_titles_name_the_page
-    Role.find(1).add_permission! :edit_issue_templates
-
     get :index, params: { project_id: 1 }
     assert_select 'head title', text: 'Template for note - eCookbook - Redmine'
-    get :new, params: { project_id: 1 }
-    assert_select 'head title', text: 'Add template - Template for note - eCookbook - Redmine'
     get :show, params: { id: 1, project_id: 1 }
     assert_select 'head title', text: 'note template 1 - Template for note - eCookbook - Redmine'
+
+    Role.find(1).add_permission! :edit_issue_templates
+    get :new, params: { project_id: 1 }
+    assert_select 'head title', text: 'Add template - Issue templates - Settings - eCookbook - Redmine'
+    get :show, params: { id: 1, project_id: 1 }
+    assert_select 'head title', text: 'note template 1 - Issue templates - Settings - eCookbook - Redmine'
   end
 
-  def test_index_with_admin_logged_in_should_appear_all_note_templates
+  # The list of an administrator is on the settings tab (ProjectsControllerTest).
+  def test_index_sends_whoever_manages_the_templates_to_the_settings_tab
     @request.session[:user_id] = 1  # admin
-
-    ids = NoteTemplate.reorder(id: :asc).where(project_id: 1).pluck(:id)
-    assert_equal [1, 2, 3, 4, 5], ids
-
     get :index, params: { project_id: 1 }
-    assert_response :success
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
 
-    assert_select 'table.template_list tbody tr.note_template' do
-      ids.each do |id|
-        assert_select 'td a[href=?]', "/projects/ecookbook/note_templates/#{id}", count: 1
-      end
-    end
+    @request.session[:user_id] = 2
+    Role.find(1).add_permission! :edit_issue_templates
+    get :index, params: { project_id: 1 }
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
+  end
+
+  def test_editor_pages_belong_to_the_settings_tab
+    Role.find(1).add_permission! :edit_issue_templates
+
+    get :show, params: { id: 1, project_id: 1 }
+    assert_select 'h2', text: 'Settings » Issue templates » note template 1'
+    assert_select 'h2 a[href=?]', '/projects/ecookbook/settings/issue_templates'
+    assert_select '#main-menu a.settings.selected'
+    assert_select '#edit-note_template a[href=?]', '/projects/ecookbook/settings/issue_templates', text: 'Cancel'
+
+    get :new, params: { project_id: 1 }
+    assert_select 'h2', text: 'Settings » Issue templates » Add template'
+    assert_select '#main-menu a.settings.selected'
+    assert_select '#issue_template-form a[href=?]', '/projects/ecookbook/settings/issue_templates', text: 'Cancel'
+  end
+
+  def test_reader_pages_lead_back_to_the_read_only_list
+    get :show, params: { id: 1, project_id: 1 }
+    assert_select 'h2', text: 'Template for note » note template 1'
+    assert_select 'h2 a[href=?]', '/projects/ecookbook/note_templates'
+    assert_select '#main-menu a.issues.selected'
   end
 
   def test_index_should_appear_note_templates_with_open_visibility
@@ -74,7 +94,7 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
 
     assert_select 'table.template_list tbody tr.note_template' do
       ids.each do |id|
-        assert_select 'td a[href=?]', "/projects/ecookbook/note_templates/#{id}", count: 1
+        assert_select 'td a[href=?]', "/projects/ecookbook/note_templates/#{id}", count: 2
       end
     end
   end
@@ -92,7 +112,7 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
 
     assert_select 'table.template_list tbody tr.note_template' do
       ids.each do |id|
-        assert_select 'td a[href=?]', "/projects/ecookbook/note_templates/#{id}", count: 1
+        assert_select 'td a[href=?]', "/projects/ecookbook/note_templates/#{id}", count: 2
       end
     end
   end
@@ -109,7 +129,7 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
     assert_response :success
 
     assert_select 'table.template_list tbody tr.note_template' do
-      assert_select 'td a[href=?]', "/projects/ecookbook/note_templates/2", count: 1
+      assert_select 'td a[href=?]', '/projects/ecookbook/note_templates/2', count: 2
       assert_select 'td a[href=?]', "/projects/ecookbook/note_templates/3", count: 0
     end
 
@@ -120,8 +140,8 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
     assert_response :success
 
     assert_select 'table.template_list tbody tr.note_template' do
-      assert_select 'td a[href=?]', "/projects/ecookbook/note_templates/2", count: 1
-      assert_select 'td a[href=?]', "/projects/ecookbook/note_templates/3", count: 1
+      assert_select 'td a[href=?]', '/projects/ecookbook/note_templates/2', count: 2
+      assert_select 'td a[href=?]', '/projects/ecookbook/note_templates/3', count: 2
     end
   end
 
@@ -167,7 +187,7 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
     end
 
     put :update, params: { project_id: 1, id: 1, note_template: { description: 'Changed' } }
-    assert_redirected_to '/projects/ecookbook/note_templates/1'
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
     assert_equal 'Changed', NoteTemplate.find(1).description
   end
 
@@ -182,7 +202,7 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
     end
 
     delete :destroy, params: { project_id: 1, id: 1 }
-    assert_redirected_to '/projects/ecookbook/note_templates'
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
     assert_not NoteTemplate.exists?(1)
   end
 
@@ -195,7 +215,7 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
     get :show, params: { project_id: 1, id: 5 }
     assert_response :success
     put :update, params: { project_id: 1, id: 5, note_template: { enabled: '0' } }
-    assert_redirected_to '/projects/ecookbook/note_templates/5'
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
     delete :destroy, params: { project_id: 1, id: 5 }
     assert_not NoteTemplate.exists?(5)
   end
@@ -205,15 +225,14 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
     attributes = { name: 'For developers', description: 'Text', tracker_id: 1, visibility: 'roles', role_ids: [2] }
     post :create, params: { project_id: 1, note_template: attributes }
     template = NoteTemplate.find_by!(name: 'For developers')
-    url = "/projects/ecookbook/note_templates/#{template.id}"
-    assert_redirected_to url
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
     assert_equal [2], template.roles.ids
 
-    get :index, params: { project_id: 1 }
-    assert_select 'table.template_list td a[href=?]', url, count: 1
+    get :show, params: { project_id: 1, id: template.id }
+    assert_response :success
 
     put :update, params: { project_id: 1, id: template.id, note_template: { description: 'Changed', enabled: '0' } }
-    assert_redirected_to url
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
     assert_equal ['Changed', [2]], [template.reload.description, template.roles.ids]
 
     delete :destroy, params: { project_id: 1, id: template.id }
@@ -224,7 +243,7 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
     Role.find(1).add_permission! :edit_issue_templates
     NoteTemplate.find(2).update_column(:author_id, 1)
     put :update, params: { project_id: 1, id: 2, note_template: { visibility: 'roles', role_ids: [2] } }
-    assert_redirected_to '/projects/ecookbook/note_templates'
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
     assert_equal [2], NoteTemplate.find(2).roles.ids
   end
 
@@ -235,15 +254,16 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
     assert_select '#errorExplanation li', text: 'Role cannot be blank', count: 1
   end
 
+  # on the settings tab, which the list sends them to (ProjectsControllerTest)
   def test_the_optional_settings_are_shown_only_to_who_may_manage_them
     get :index, params: { project_id: 1 }
     assert_select '.template_link_area', count: 2
     assert_select 'label', text: /Templates Optional Settings/, count: 0
+    assert_select 'a[href=?]', '/projects/ecookbook/issue_templates_settings', count: 0
 
     Role.find(1).add_permission! :manage_issue_templates
     get :index, params: { project_id: 1 }
-    assert_select '.template_link_area', count: 3
-    assert_select '.template_link_area a[href=?]', '/projects/ecookbook/issue_templates_settings', count: 1
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
   end
 
   def test_the_global_note_templates_are_named_in_the_language_of_the_user
@@ -252,7 +272,7 @@ class NoteTemplatesControllerTest < Redmine::ControllerTest
       'nl' => 'Globaal sjabloon voor notitie' }.each do |language, title|
       User.find(2).update_column(:language, language)
       get :index, params: { project_id: 1 }
-      assert_select 'h2.issue_template', text: title
+      assert_select 'h3.issue_template', text: title
     end
   end
 

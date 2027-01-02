@@ -48,7 +48,8 @@ describe IssueTemplatesController do
     before do
       get :index, params: { project_id: project.id }
     end
-    include_examples 'Right response for GET #index'
+    # an administrator manages the templates on the project settings tab
+    it { expect(response).to redirect_to("/projects/#{project.identifier}/settings/issue_templates") }
   end
 
   describe 'GET #index with format.json' do

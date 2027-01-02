@@ -63,6 +63,9 @@ await t.settle();
 t.check('update');
 await flash('notice', /Successful update/, 'update');
 await t.shot('updated', 'Editing saves the description; the template is disabled');
+await t.page.click(`td.template_title a:has-text("${name}")`);
+await t.settle();
+t.check('reopen own template');
 
 await t.page.click('#content .contextual a.icon-del');
 await t.settle();

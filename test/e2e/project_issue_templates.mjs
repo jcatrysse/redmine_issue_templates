@@ -1,4 +1,4 @@
-// Project issue templates: the list, the project menu on the issue list, creating (with a
+// Project issue templates: the list (the settings tab), no project menu item, creating (with a
 // validation error), editing, copying, disabling and deleting a template, the orphaned
 // templates list; refused without the permission, for non-members, and across projects.
 import fs from 'node:fs';
@@ -22,12 +22,13 @@ for (const name of ['E2E bug report', 'E2E bug minimal', 'E2E disabled template'
   if (!(await t.page.locator('#content', { hasText: name }).count())) fail(`list misses ${name}`);
 }
 if (await t.page.locator('#content', { hasText: 'E2E private template' }).count()) fail('list shows the private project\'s template');
-await t.shot('list', 'The project\'s templates per tracker, with the global templates for this project below');
+await t.shot('list', 'The old list address opens the settings tab: the project\'s templates per tracker, with the global templates for this project below');
 
 await t.go(`/projects/${P}/issues`);
-if (!(await t.page.locator('#main-menu a.issue-templates').count())) fail('the project menu misses the templates');
+if (await t.page.locator('#main-menu a.issue-templates').count()) fail('the project menu still has the templates');
+if (!(await t.page.locator('#main-menu a.settings').count())) fail('the project menu misses Settings');
 if (await t.page.locator('#sidebar h3', { hasText: 'template' }).count()) fail('the issue list sidebar repeats the template links');
-await t.shot('issue-list', 'The project menu leads to the templates, the sidebar of the issue list does not repeat it');
+await t.shot('issue-list', 'The templates are under Settings, not in the project menu; the sidebar of the issue list does not repeat them');
 
 const title = `E2E created ${Date.now()}`;
 await t.go(`/projects/${P}/issue_templates/new`);
@@ -45,7 +46,10 @@ await t.page.click('#issue_template-form input[type=submit]');
 await t.settle();
 t.check('create');
 await flash('notice', /Successful creation/, 'create');
-await t.shot('created', 'The new template is saved and shown');
+await t.shot('created', 'The new template is saved, back on the settings tab');
+await t.page.click(`td.template_title a:has-text("${title}")`);
+await t.settle();
+t.check('open created');
 const showPath = new URL(t.page.url()).pathname;
 
 await t.page.click('#content .contextual a.icon-edit');
@@ -55,6 +59,7 @@ await t.page.click('#edit-issue_template input[type=submit]');
 await t.settle();
 t.check('update');
 await flash('notice', /Successful update/, 'update');
+await t.go(showPath);
 if (!(await t.page.locator('#issue_template_description').inputValue()).includes('Changed in the browser')) fail('update: description not saved');
 await t.shot('updated', 'Editing saves the new description; the template is now disabled');
 

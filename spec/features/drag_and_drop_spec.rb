@@ -27,17 +27,16 @@ feature 'Templates can be reorder via drag and drop', js: true do
     log_user(user.login, user.password)
     expect(page).to have_current_path(my_page_path, wait: 5)
 
+    # the list of whoever may edit the templates is the project settings tab
     visit project_issue_templates_path(project)
-    expect(page).to have_current_path(project_issue_templates_path(project), wait: 5)
+    expect(page).to have_current_path(settings_project_path(project, tab: 'issue_templates'), wait: 5)
 
     first_target = table.find('tr:nth-child(1) > td.buttons > span')
     last_target = table.find('tr:nth-child(4) > td.buttons > span')
 
     # change id: 1, 2, 3, 4 to 4, 1, 2, 3
     expect do
-      Redmine::VERSION::STRING < '4.2' ?
-        page.driver.browser.action.drag_and_drop_by(first_target.native, 0, 90).perform :
-        first_target.drag_to(last_target)
+      drag_past(first_target, last_target)
       wait_for_ajax
     end.to change {
              IssueTemplate.order(:id).pluck(:position).to_a
@@ -48,9 +47,7 @@ feature 'Templates can be reorder via drag and drop', js: true do
     last_target = table.find('tr:nth-child(4) > td.buttons > span')
 
     expect do
-      Redmine::VERSION::STRING < '4.2' ?
-        page.driver.browser.action.drag_and_drop_by(second_target.native, 0, 60).perform :
-        second_target.drag_to(last_target)
+      drag_past(second_target, last_target)
       wait_for_ajax
     end.to change {
              IssueTemplate.order(:id).pluck(:position).to_a
@@ -74,9 +71,7 @@ feature 'Templates can be reorder via drag and drop', js: true do
       #--------------------------------------------
       # change position: 1, 2, 3, 4 to 4, 1, 2, 3
       expect do
-        Redmine::VERSION::STRING < '4.2' ?
-          page.driver.browser.action.drag_and_drop_by(first_target.native, 0, 90).perform :
-          first_target.drag_to(last_target)
+        drag_past(first_target, last_target)
         wait_for_ajax
       end.to change {
                NoteTemplate.reorder(:id).pluck(:position).to_a
@@ -89,9 +84,7 @@ feature 'Templates can be reorder via drag and drop', js: true do
       last_target = table.find('tr:nth-child(4) > td.buttons > span')
 
       expect do
-        Redmine::VERSION::STRING < '4.2' ?
-          page.driver.browser.action.drag_and_drop_by(second_target.native, 0, 60).perform :
-          second_target.drag_to(last_target)
+        drag_past(second_target, last_target)
         wait_for_ajax
       end.to change {
                NoteTemplate.reorder(:id).pluck(:position).to_a
@@ -168,6 +161,13 @@ feature 'Templates can be reorder via drag and drop', js: true do
   end
 
   private
+
+  # a row moves once the mouse is past the middle of the target row; the handle sits on that middle
+  def drag_past(handle, target)
+    page.scroll_to(handle, align: :center)
+    offset = target.native.rect.y - handle.native.rect.y
+    page.driver.browser.action.drag_and_drop_by(handle.native, 0, offset + (offset.positive? ? 8 : -8)).perform
+  end
 
   def visit_template_list(user)
     # TODO: If does not user update, authentication is failed. This is workaround.

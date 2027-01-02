@@ -25,7 +25,10 @@ RSpec.describe 'Note Template', type: :request do
 
   it 'show note template list' do
     login_request(user.login, 'password')
+    # on the project settings tab, for whoever may edit the templates
     get "/projects/#{project.identifier}/note_templates"
+    expect(response).to redirect_to("/projects/#{project.identifier}/settings/issue_templates")
+    follow_redirect!
     expect(response.status).to eq 200
 
     get "/projects/#{project.identifier}/note_templates/new"

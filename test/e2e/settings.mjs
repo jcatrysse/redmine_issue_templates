@@ -66,6 +66,7 @@ await t.page.waitForSelector('#template_area', { state: 'visible', timeout: 1000
 await t.shot('edit-form-pulldown', 'With "apply template when editing" on, the issue edit form has the template pulldown too', { full: false });
 
 await t.go(`/projects/${P}/issue_templates_settings`);
+await t.page.click('#issue_templates_optional_settings legend');
 await t.shot('project-settings', 'The project\'s template settings: inherit, replace instead of append, help message');
 await t.page.check('#settings_should_replaced');
 await t.page.fill('#settings_help_message', 'E2E help: pick the template that matches your report. (saved in the browser)');
@@ -110,6 +111,7 @@ await t.login('admin');
 await pluginSettings({ enable_builtin_fields: false, apply_template_when_edit_issue: false, apply_global_template_to_all_projects: false });
 await t.login('manager');
 await t.go(`/projects/${P}/issue_templates_settings`);
+await t.page.click('#issue_templates_optional_settings legend');
 await t.page.uncheck('#settings_should_replaced');
 await t.page.click('#issue_templates_settings input[type=submit]');
 await t.settle();

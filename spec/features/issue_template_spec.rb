@@ -76,14 +76,16 @@ feature 'IssueTemplate', js: true do
         assign_template_priv(role, add_permission: :show_issue_templates)
       end
 
-      scenario 'Link to issue template list is displayed.' do
+      # the templates are managed on the project settings tab and chosen on the issue form
+      scenario 'Link to issue template list is not displayed either.' do
         log_user('jsmith', 'password')
         expect(page).to have_current_path(my_page_path, wait: 5)
 
         visit project_issues_path(Project.find('ecookbook'))
         expect(page).to have_current_path(project_issues_path(Project.find('ecookbook')), wait: 5)
 
-        expect(page).to have_selector('#main-menu a.issue-templates')
+        expect(page).to have_selector('#main-menu a.settings')
+        expect(page).not_to have_selector('#main-menu a.issue-templates')
         expect(page).not_to have_selector('#sidebar h3', text: I18n.t('issue_template'))
       end
     end

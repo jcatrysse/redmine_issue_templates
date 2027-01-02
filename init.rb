@@ -35,10 +35,6 @@ def issue_template_version_message(original_message = nil)
   USAGE
 end
 
-def template_menu_allowed?
-  proc { |p| User.current.allowed_to?({ controller: 'issue_templates', action: 'show' }, p) }
-end
-
 Redmine::Plugin.register :redmine_issue_templates do
   begin
     name 'Redmine Issue Templates plugin'
@@ -59,17 +55,15 @@ Redmine::Plugin.register :redmine_issue_templates do
     menu :admin_menu, :redmine_issue_templates, { controller: 'global_issue_templates', action: 'index' },
          caption: :global_issue_templates, html: { class: 'icon icon-global_issue_templates' }, icon: 'issue-note'
 
-    menu :project_menu, :issue_templates, { controller: 'issue_templates', action: 'index' },
-         caption: :issue_templates, param: :project_id,
-         after: :settings, if: template_menu_allowed?
-
     project_module :issue_templates do
-      permission :edit_issue_templates, issue_templates: %i[new create edit update destroy move load_selectable_fields],
-                                        note_templates: %i[new create edit update destroy move]
+      permission :edit_issue_templates, projects: :settings,
+                                        issue_templates: %i[index show orphaned_templates new create edit update destroy move
+                                                            load_selectable_fields],
+                                        note_templates: %i[index show new create edit update destroy move]
       permission :show_issue_templates, global_issue_templates: %i[orphaned_templates],
                                         issue_templates: %i[index show load set_pulldown list_templates orphaned_templates],
                                         note_templates: %i[index show load list_templates]
-      permission :manage_issue_templates, { issue_templates_settings: %i[index edit] }, require: :member
+      permission :manage_issue_templates, { projects: :settings, issue_templates_settings: %i[index edit] }, require: :member
     end
   rescue ::Redmine::PluginRequirementError => e
     raise ::Redmine::PluginRequirementError.new(issue_template_version_message(e.message)) # rubocop:disable Style/RaiseArgs
@@ -80,3 +74,9 @@ Rails.application.config.after_initialize do
   require File.expand_path('../lib/issue_templates/issues_hook', __FILE__)
   require File.expand_path('../lib/issue_templates/journals_hook', __FILE__)
 end
+
+# The project settings tab. On the controller's helper chain, not prepended to ProjectsHelper:
+# other plugins take project_settings_tabs over with alias_method, which would copy a prepended
+# override and lose core's method (see redmine_project_workflows' ProjectsHelperPatch).
+ProjectsController.helper(IssueTemplatesHelper)
+ProjectsController.helper(IssueTemplatesSettingsTabHelper)

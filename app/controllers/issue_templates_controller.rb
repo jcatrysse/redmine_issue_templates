@@ -11,30 +11,11 @@ class IssueTemplatesController < ApplicationController
   before_action :authorize_load_selectable_fields, only: %i[load_selectable_fields]
 
   def index
-    project_id = @project.id
-    project_templates = IssueTemplate.search_by_project(project_id)
-
-    # pick up used tracker ids
-    tracker_ids = @project.trackers.pluck(:id)
-
-    @template_map = {}
-    tracker_ids.each do |tracker_id|
-      templates = project_templates.search_by_tracker(tracker_id).sorted
-      @template_map[Tracker.find(tracker_id)] = templates if templates.any?
-    end
-
-    setting = IssueTemplateSetting.find_or_create(project_id)
-    @inherit_templates = setting.get_inherit_templates
-
-    @global_issue_templates = global_templates(tracker_ids)
-
     respond_to do |format|
-      format.html do
-        render layout: !request.xhr?,
-               locals: { apply_all_projects: apply_all_projects?, tracker_ids: tracker_ids }
-      end
+      format.html { render_index_html }
       format.api do
-        render locals: { project_templates: project_templates }
+        render locals: { project_templates: IssueTemplate.search_by_project(@project.id),
+                         listing: ProjectTemplateListing.new(@project) }
       end
     end
   end
@@ -141,10 +122,6 @@ class IssueTemplatesController < ApplicationController
                          global_issue_templates: @global_templates }
       end
     end
-  end
-
-  def menu_items
-    { issue_templates: { default: :issue_templates, actions: {} } }
   end
 
   # preview

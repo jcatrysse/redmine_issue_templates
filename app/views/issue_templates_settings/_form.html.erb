@@ -1,0 +1,50 @@
+<p><%= l(:about_help_message) %></p>
+<%= labelled_form_for :settings, setting,
+                      url: edit_project_issue_templates_settings_path(project, setting_id: setting.id),
+                      html: { id: 'issue_templates_settings', method: :patch } do |f| %>
+    <%= error_messages_for 'issue_templates_setting' %>
+    <div class='box tabular'>
+
+      <p><%= f.check_box :inherit_templates, label: l(:label_inherit_templates) %>
+        <a class='icon icon-help template-help' title='<%= l(:help_for_this_field) %>'
+           data-tooltip-area='inherit_templates_help_area'
+           data-tooltip-content='inherit_templates_help_content'><%= sprite_icon('help') %>
+          <%= l(:help_for_this_field) %>
+          <span class='tooltip-area' id='inherit_templates_help_area'></span>
+        </a>
+      </p>
+
+      <p>
+        <%= f.check_box :should_replaced, label: l(:label_should_replaced) %>
+        <a class='icon icon-help template-help' title='<%= l(:help_for_this_field) %>'
+           data-template-help-target='should_replaced_help_content'
+           data-tooltip-area='should_replaced_help_area'
+           data-tooltip-content='should_replaced_help_content'><%= sprite_icon('help') %>
+          <%= l(:help_for_this_field) %>
+          <span class='tooltip-area' id='should_replaced_help_area'></span>
+        </a>
+      </p>
+
+      <p><%= f.check_box :enabled, label: l(:label_show_help_message) %></p>
+      <p>
+        <label><%=l(:label_help_message)%></label>
+        <%=content_tag(:label, l(:label_help_message)) %>
+        <%=text_area_tag 'settings[help_message]',  setting['help_message'], size: '50x5',
+                         class: 'wiki-edit'  %>
+        <br/>
+      </p>
+      <%= wikitoolbar_for 'settings_help_message' %>
+
+    </div>
+
+    <%= submit_tag l(:button_save) %>
+<% end %>
+
+<!--- help content -->
+<div id='inherit_templates_help_content' class='wiki' style='display: none;'>
+  <%= l(:label_inherit_templates_help_message) %>
+</div>
+<div id='should_replaced_help_content' class='wiki' style='display: none;'>
+  <%= l(:label_should_replaced_help_message) %>
+</div>
+<!--- help content -->

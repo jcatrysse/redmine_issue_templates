@@ -7,26 +7,10 @@ class NoteTemplatesController < ApplicationController
   menu_item :issues
 
   def index
-    project_id = @project.id
-    note_templates = NoteTemplate.search_by_project(project_id).sorted
-
-    # pick up used tracker ids
-    tracker_ids = @project.trackers.pluck(:id)
-
-    @template_map = {}
-    tracker_ids.each do |tracker_id|
-      templates = note_templates.search_by_tracker(tracker_id)
-      @template_map[Tracker.find(tracker_id)] = templates if templates.any?
-    end
-
-    @global_note_templates = global_templates(tracker_ids)
-
     respond_to do |format|
-      format.html do
-        render layout: !request.xhr?,
-               locals: { apply_all_projects: apply_all_projects?, tracker_ids: tracker_ids }
-      end
+      format.html { render_index_html }
       format.api do
+        note_templates = NoteTemplate.search_by_project(@project.id).sorted
         visible_templates = note_templates.select { |template| template.loadable?(user_id: User.current.id) }
         render locals: { note_templates: visible_templates }
       end
@@ -109,21 +93,6 @@ class NoteTemplatesController < ApplicationController
     end
   end
 
-  def destroy
-    unless @note_template.destroy
-      flash[:error] = l(:enabled_template_cannot_destroy)
-      redirect_to action: :show, project_id: @project, id: @note_template
-      return
-    end
-
-    flash[:notice] = l(:notice_successful_delete)
-    redirect_to action: 'index', project_id: @project
-  end
-
-  def menu_items
-    { note_templates: { default: :issue_templates, actions: {} } }
-  end
-
   private
 
   def find_object
@@ -132,11 +101,6 @@ class NoteTemplatesController < ApplicationController
     raise ActiveRecord::RecordNotFound unless @note_template.loadable?(user_id: User.current.id)
   rescue ActiveRecord::RecordNotFound
     render_404
-  end
-
-  # the list when the saved visibility leaves the user out
-  def location_after_save
-    template.loadable?(user_id: User.current.id) ? super : { action: 'index', project_id: @project }
   end
 
   def template_params
@@ -152,16 +116,5 @@ class NoteTemplatesController < ApplicationController
   def render_form_params
     { layout: !request.xhr?,
       locals: { note_template: template, project: @project } }
-  end
-
-  def templates_exist?
-    @note_templates.present?
-  end
-
-  def global_templates(tracker_id)
-    return [] if apply_all_projects? && templates_exist?
-
-    project_id = apply_all_projects? ? nil : @project.id
-    GlobalNoteTemplate.get_templates_for_project_tracker(project_id, tracker_id)
   end
 end

@@ -39,14 +39,77 @@ class IssueTemplatesControllerTest < Redmine::ControllerTest
   end
 
   def test_browser_titles_name_the_page
-    edit_permission
-
     get :index, params: { project_id: 1 }
     assert_select 'head title', text: 'Issue templates - eCookbook - Redmine'
-    get :new, params: { project_id: 1 }
-    assert_select 'head title', text: 'Add template - Issue templates - eCookbook - Redmine'
     get :show, params: { id: 1, project_id: 1 }
     assert_select 'head title', text: 'title1 - Issue templates - eCookbook - Redmine'
+
+    edit_permission
+    get :new, params: { project_id: 1 }
+    assert_select 'head title', text: 'Add template - Issue templates - Settings - eCookbook - Redmine'
+    get :show, params: { id: 1, project_id: 1 }
+    assert_select 'head title', text: 'title1 - Issue templates - Settings - eCookbook - Redmine'
+  end
+
+  def test_index_sends_whoever_manages_the_templates_to_the_settings_tab
+    edit_permission
+    get :index, params: { project_id: 1 }
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
+
+    Role.find(1).add_permission! :manage_issue_templates
+    Role.find(1).remove_permission! :edit_issue_templates
+    get :index, params: { project_id: 1 }
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
+  end
+
+  def test_index_is_the_read_only_list_for_readers
+    get :index, params: { project_id: 1 }
+    assert_response :success
+    assert_select '#issue_templates_list table.template_list'
+    assert_select '#issue_templates_list a.icon-edit', count: 0
+    assert_select '#issue_templates_list a.icon-del', count: 0
+    assert_select 'a[href=?]', '/projects/ecookbook/issue_templates/new', count: 0
+    assert_select '#main-menu a.issues.selected'
+  end
+
+  def test_editor_pages_belong_to_the_settings_tab
+    edit_permission
+
+    get :show, params: { id: 1, project_id: 1 }
+    assert_response :success
+    assert_select 'h2' do
+      assert_select 'a[href=?]', '/projects/ecookbook/settings', text: 'Settings'
+      assert_select 'a[href=?]', '/projects/ecookbook/settings/issue_templates', text: 'Issue templates'
+    end
+    assert_select 'h2', text: 'Settings » Issue templates » title1'
+    assert_select '#main-menu a.settings.selected'
+    assert_select '#edit-issue_template a[href=?]', '/projects/ecookbook/settings/issue_templates', text: 'Cancel'
+
+    get :new, params: { project_id: 1 }
+    assert_select 'h2', text: 'Settings » Issue templates » Add template'
+    assert_select '#main-menu a.settings.selected'
+    assert_select '#issue_template-form a[href=?]', '/projects/ecookbook/settings/issue_templates', text: 'Cancel'
+  end
+
+  def test_reader_pages_lead_back_to_the_read_only_list
+    get :show, params: { id: 1, project_id: 1 }
+    assert_response :success
+    assert_select 'h2', text: 'Issue templates » title1'
+    assert_select 'h2 a[href=?]', '/projects/ecookbook/issue_templates'
+    assert_select '#content a[href^=?]', '/projects/ecookbook/settings', count: 0
+    assert_select '#main-menu a.issues.selected'
+  end
+
+  def test_edit_permission_alone_opens_the_templates_it_edits
+    Role.find(1).remove_permission! :show_issue_templates
+    edit_permission
+
+    get :show, params: { id: 1, project_id: 1 }
+    assert_response :success
+    get :index, params: { project_id: 1 }
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
+    get :orphaned_templates, params: { project_id: 1 }
+    assert_response :success
   end
 
   def test_show_with_non_existing_template
@@ -54,19 +117,15 @@ class IssueTemplatesControllerTest < Redmine::ControllerTest
     assert_response 404
   end
 
-  def test_show_offers_copy_and_new_only_to_who_may_create
+  def test_show_offers_copy_only_to_who_may_create
     get :show, params: { id: 1, project_id: 1 }
     assert_response :success
     assert_select 'a.icon-copy', count: 0
-    assert_select '.template_link_area a.icon-template', count: 2
-    assert_select '.template_link_area a.icon-add', count: 0
-    css_select('.template_link_area').each { |area| assert_not_includes area.text, '|' }
+    assert_select 'a.icon-add', count: 0
 
     Role.find(1).add_permission! :edit_issue_templates
     get :show, params: { id: 1, project_id: 1 }
     assert_select 'a.icon-copy[title=?][href=?]', 'Copy', '/projects/ecookbook/issue_templates/new?copy_from=1'
-    assert_select '.template_link_area a.icon-add', count: 2
-    css_select('.template_link_area').each { |area| assert_includes area.text, '|' }
   end
 
   def test_show_return_json_hash
@@ -106,7 +165,7 @@ class IssueTemplatesControllerTest < Redmine::ControllerTest
     }
 
     template = IssueTemplate.last
-    assert_response :redirect
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
 
     assert_equal(num + 1, IssueTemplate.count)
 
@@ -135,7 +194,7 @@ class IssueTemplatesControllerTest < Redmine::ControllerTest
     assert_equal(num, IssueTemplate.count)
 
     # render :new
-    assert_select 'h2', text: "#{l(:issue_templates)} / #{l(:button_add)}"
+    assert_select 'h2', text: "#{l(:label_settings)} » #{l(:issue_templates)} » #{l(:label_new_templates)}"
     # Error message should be displayed.
     assert_select 'div#errorExplanation', { count: 1, text: /Template name cannot be blank/ }, @response.body.to_s
   end
@@ -153,11 +212,8 @@ class IssueTemplatesControllerTest < Redmine::ControllerTest
     put :update, params: { id: 2,
                            issue_template: { description: 'Update Test template2' },
                            project_id: 1 }
-    project = Project.find 1
-    assert_response :redirect # show
     issue_template = IssueTemplate.find(2)
-    assert_redirected_to controller: 'issue_templates',
-                         action: 'show', id: issue_template.id, project_id: project
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
     assert_equal 'Update Test template2', issue_template.description
   end
 
@@ -174,7 +230,7 @@ class IssueTemplatesControllerTest < Redmine::ControllerTest
     assert_equal(num, IssueTemplate.count)
 
     # render :show
-    assert_select 'h2.issue_template', text: /#{l(:issue_templates)}: #2/
+    assert_select 'h2', text: /#{l(:issue_templates)} » titel2/
     assert_select 'div#edit-issue_template'
     # Error message should be displayed.
     assert_select 'div#errorExplanation', { count: 1, text: /Template name cannot be blank/ }, @response.body.to_s
@@ -184,10 +240,9 @@ class IssueTemplatesControllerTest < Redmine::ControllerTest
     edit_permission
 
     post :destroy, params: { id: 1, project_id: 1 }
-    project = Project.find 1
-    assert_redirected_to controller: 'issue_templates',
-                         action: 'show', project_id: project, id: 1
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
     assert_match(/Only disabled template can be destroyed/, flash[:error])
+    assert IssueTemplate.exists?(1)
   end
 
   def test_delete_template_success_if_disabled
@@ -197,9 +252,7 @@ class IssueTemplatesControllerTest < Redmine::ControllerTest
     template.enabled = false
     template.save
     post :destroy, params: { id: 1, project_id: 1 }
-    project = Project.find 1
-    assert_redirected_to controller: 'issue_templates',
-                         action: 'index', project_id: project
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
     assert_raise(ActiveRecord::RecordNotFound) { IssueTemplate.find(1) }
   end
 
@@ -210,18 +263,17 @@ class IssueTemplatesControllerTest < Redmine::ControllerTest
                            issue_template: { description: 'Update Test template2',
                                              project_id: 2, author_id: 2 },
                            project_id: 1 }
-    project = Project.find 1
-    assert_response :redirect # show
     issue_template = IssueTemplate.find(2)
-    assert_redirected_to controller: 'issue_templates',
-                         action: 'show', id: issue_template.id, project_id: project
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
     assert_equal 'Update Test template2', issue_template.description
     assert_equal(1, issue_template.project.id)
     assert_equal(1, issue_template.author.id)
   end
 
+  # as a reader: whoever manages the templates gets the settings tab instead
   def test_child_project_index
     child_project_setup
+    reader_of_the_child_project
 
     get :index, params: { project_id: 1 }
     assert_response :success
@@ -236,6 +288,7 @@ class IssueTemplatesControllerTest < Redmine::ControllerTest
 
   def test_child_project_index_with_inherit_templates
     child_project_setup
+    reader_of_the_child_project
 
     setting = IssueTemplateSetting.find(3)
     setting.inherit_templates = true
@@ -415,5 +468,11 @@ class IssueTemplatesControllerTest < Redmine::ControllerTest
 
   def edit_permission
     Role.find(1).add_permission! :edit_issue_templates
+  end
+
+  # jsmith, who is not a member of subproject 3, with the template permission of a reader there
+  def reader_of_the_child_project
+    @request.session[:user_id] = 2
+    Role.non_member.add_permission! :show_issue_templates
   end
 end

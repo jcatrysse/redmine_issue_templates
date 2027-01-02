@@ -1,5 +1,5 @@
 api.array :global_issue_templates do
-  @global_issue_templates.each do |template|
+  listing.global_issue_templates.each do |template|
     api.template do
       api.id template.id
       api.tracker_id template.tracker_id
@@ -16,7 +16,7 @@ api.array :global_issue_templates do
   end
 end
 api.array :inherit_templates do
-  @inherit_templates.each do |template|
+  listing.inherit_templates.each do |template|
     api.template do
       api.id template.id
       api.tracker_id template.tracker_id

@@ -551,6 +551,33 @@ Own review of the diff: nothing further. OpenAI review (gpt-5, af87c8b..20f9d6e)
 docs/reviews/openai-2026-10-27-20f9d6e.md, 1 finding (top-level names of the bundle leaking): no
 bug, the bundle is an ES module; checked in Chromium, Resolution line in the file.
 
+## Project settings tab (2027-01-02, branch feature/project-settings-tab-2027-01, 7.0 only)
+
+Decided by Jan on 2027-01-02, before go-live. The 5.1 line (master-geoxyz) keeps the project menu item.
+
+- **Where:** a tab "Issue templates" in Project > Settings, right after Issue categories, with the
+  project's issue and note templates (add, edit, sort, delete), the global templates that apply to
+  the project (linked to Administration for an administrator only) and the template settings
+  (inherit, replace, help message) in a collapsed fieldset below the lists. Core's default focus
+  would otherwise jump to the help message at the bottom of the page.
+- **Who:** `edit_issue_templates` or `manage_issue_templates` now include `projects: :settings`, the
+  way `manage_versions` does in core: without `edit_project` the Settings menu item opens only
+  this tab. `edit_issue_templates` also includes `index`, `show` and `orphaned_templates`, so an
+  editor without `show_issue_templates` can open the template it edits. The tab is added through
+  `ProjectsController.helper`, not a prepend on ProjectsHelper, so other plugins' tabs keep working.
+- **Back to the tab:** create, update, delete, cancel and the settings form return to
+  `settings/issue_templates`; the template pages have the breadcrumb Settings > Issue templates >
+  name with Settings as the current menu item.
+- **The project menu item is gone.** Templates are chosen on the issue form and for a note.
+- **The list pages (index):** whoever sees the tab is redirected there; a member with only
+  `show_issue_templates` keeps the read-only list at the old address, for bookmarks and links
+  elsewhere; no menu leads to it any more (a reader chooses and previews the templates on the
+  issue form). Its template pages have a breadcrumb back to it. `issue_templates_settings` (index and a bare
+  edit) redirects to the tab. No old address ends in a 404.
+- **Core quirk:** with the module off, core still shows the Settings menu item to a role with
+  the permission (as with `manage_versions` without issue tracking); the tab is not shown then.
+- No new migration, route, setting, permission or locale key.
+
 ## Analysis report (2026-10-06, Dutch)
 
 # redmine_issue_templates

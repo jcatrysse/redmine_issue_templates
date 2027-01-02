@@ -1,0 +1,155 @@
+<div id='note_templates_list'>
+<% template_map = listing.note_template_map %>
+<% if template_map.empty? %>
+    <div class='template_box'>
+      <%= l(:no_note_templates_for_this_project) %>
+    </div>
+<% end %>
+
+<% template_map.each_key do |tracker| %>
+    <div class='template_box'>
+      <h3 class='template_tracker'><%= sprite_icon('issue') %><%= tracker.name %></h3>
+
+      <table class='list issues table-sortable template_list'>
+        <thead>
+        <tr>
+          <th>#</th>
+          <th class='hideable'><%= l(:issue_template_name) %></th>
+          <th><%= l(:label_preview) %></th>
+          <th class='hideable'><%= l(:field_tracker) %></th>
+          <th class='hideable'><%= l(:field_author) %></th>
+          <th class='hideable'><%= l(:field_updated_on) %></th>
+          <th><%= l(:label_enabled) %></th>
+          <% if authorize_for('note_templates', 'edit') %>
+              <th></th>
+          <% end %>
+        </tr>
+        </thead>
+        <tbody>
+        <% template_map[tracker].each do |note_template| %>
+          <% if note_template.loadable?(user_id: User.current.id) %>
+            <tr class='<%= cycle('odd', 'even') %> note_template issue'>
+              <td>
+                <%= link_to h(note_template.id), project_note_template_path(project, note_template),
+                            { title: note_template.memo } %>
+              </td>
+              <td class='hideable template_title'>
+                <%= link_to h(note_template.name), project_note_template_path(project, note_template),
+                            { title: "#{html_escape(note_template.memo)}" } %>
+              </td>
+              <td>
+                <div class='template_tooltip_wrapper'>
+                  <a class='icon-only template_tooltip' title='<%= l(:label_preview) %>'><%= sprite_icon('zoom-in') %></a>
+                  <div class='wiki template_tooltip_body'>
+                    <span class='title'><%= note_template.name %></span>
+                    <%= textilizable(note_template.description) %>
+                  </div>
+                </div>
+              </td>
+              <td class='hideable'><%=h note_template.tracker.name %></td>
+              <td class='hideable'><%=h note_template.author %></td>
+              <td class='hideable'><%= format_time(note_template.updated_at)%> </td>
+              <td class='center'><%= checked_image note_template.enabled? %></td>
+
+              <% if authorize_for('note_templates', 'edit') %>
+                <td class='buttons'>
+                  <%= reorder_handle(note_template, url: project_note_template_path(project, note_template)) %>
+                  <%= link_to sprite_icon('edit', l(:button_edit)), project_note_template_path(project, note_template),
+                              class: 'icon icon-edit' %>
+                  <%= delete_link project_note_template_path(project, note_template) %>
+                </td>
+              <% end %>
+            </tr>
+          <% else %>
+            <tr class='hidden note_template issue'>
+              <td></td>
+              <td class='hideable template_title'></td>
+              <td></td>
+              <td class='hideable'></td>
+              <td class='hideable'></td>
+              <td class='hideable'></td>
+              <td class='center'></td>
+              <% if authorize_for('note_templates', 'edit') %>
+                <td class='buttons'></td>
+              <% end %>
+            </tr>
+          <% end %>
+        <% end %>
+        </tbody>
+      </table>
+    </div>
+<% end %>
+<%= javascript_tag do %>
+  // NOTE: Sortable feature depends on Redmine's sorting jQuery plugin.
+  $(function() { $('#note_templates_list table.table-sortable tbody').positionedItems() })
+<% end %>
+
+<% global_note_templates = listing.global_note_templates %>
+<% if global_note_templates.present? %>
+    <h3 class='issue_template'><%=h "#{l(:global_note_templates)}" %></h3>
+    <div class='template_box'>
+
+      <% if listing.apply_all_projects? %>
+          <p>
+            <i class='issue_template icon-only settings'><%= sprite_icon('bulb') %></i>
+            <span class="issue_template help_content">
+              <%= l(:note_apply_global_template_to_all_projects_setting_enabled) %><br/>
+              <%= l(:note_project_local_template_override_global_template) %>
+            </span>
+          </p>
+      <% end %>
+
+      <%= l(:only_admin_can_associate_global_template) %>
+      <table class='list template_list issues'>
+        <thead>
+        <tr>
+          <th>#</th>
+          <th class='hideable'><%= l(:issue_template_name) %></th>
+          <th><%= l(:label_preview) %></th>
+          <th class='hideable'><%= l(:field_tracker) %></th>
+          <th class='hideable'><%= l(:field_author) %></th>
+          <th class='hideable'><%= l(:field_updated_on) %></th>
+          <th><%= l(:label_enabled) %></th>
+        </tr>
+        </thead>
+        <tbody>
+        <% global_note_templates.each do |note_template| %>
+            <tr class='<%= cycle('odd', 'even') %> issue_template issue'>
+              <td>
+                <% if User.current.admin? %>
+                    <%= link_to h(note_template.id),
+                                { controller: 'global_note_templates',
+                                  action: 'show', id: note_template.id, },
+                                { title: note_template.memo } %>
+                <% else %>
+                    <%=h note_template.id %>
+                <% end %>
+               </td>
+
+              <td class='hideable template_title'>
+                <%= link_to_if User.current.admin?, note_template.name,
+                               { controller: 'global_note_templates',
+                                 id: note_template.id, action: 'show' },
+                               { title: note_template.memo } %>
+              </td>
+              <td>
+                <div class='template_tooltip_wrapper'>
+                  <a class='icon-only template_tooltip' title='<%= l(:label_preview) %>'><%= sprite_icon('zoom-in') %></a>
+                  <div class='wiki template_tooltip_body'>
+                    <span class='title'><%= note_template.name %></span>
+                    <%= textilizable(note_template.description) %>
+                  </div>
+                </div>
+              </td>
+              <td class='hideable'><%=h note_template.tracker.name %></td>
+              <td class='hideable'><%=h note_template.author %></td>
+              <td class='hideable'><%= format_time(note_template.updated_at)%> </td>
+              <td class='center'><%= checked_image note_template.enabled? %></td>
+            </tr>
+        <% end %>
+        </tbody>
+      </table>
+
+    </div>
+<% end %>
+</div>

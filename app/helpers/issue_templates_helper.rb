@@ -1,4 +1,22 @@
 module IssueTemplatesHelper
+  # Where the project's templates are listed for the current user: the settings tab for whoever
+  # manages them, the read-only list (reader_path) for the others.
+  def template_list_path(project, reader_path)
+    return reader_path unless IssueTemplatesSettingsTabHelper.visible?(project)
+
+    settings_project_path(project, tab: IssueTemplatesSettingsTabHelper::TAB_NAME)
+  end
+
+  # The heading of a template page: Settings » Issue templates » current, or the read-only list.
+  def template_page_title(project, current, reader_label, reader_path)
+    if IssueTemplatesSettingsTabHelper.visible?(project)
+      title [l(:label_settings), settings_project_path(project)],
+            [l(:issue_templates), template_list_path(project, reader_path)], current
+    else
+      title [reader_label, reader_path], current
+    end
+  end
+
   def project_tracker?(tracker, project)
     return false unless tracker.present?
 

@@ -25,10 +25,16 @@ class IssueTemplatesSettingsControllerTest < Redmine::ControllerTest
     @project = Project.find(1)
   end
 
-  def test_browser_title_names_the_page
+  # the settings are on the project settings tab (ProjectsControllerTest)
+  def test_index_is_the_settings_tab
     get :index, params: { project_id: @project }
-    assert_response :success
-    assert_select 'head title', text: 'Issue Templates Setting - eCookbook - Redmine'
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
+  end
+
+  def test_edit_without_settings_goes_to_the_settings_tab
+    get :edit, params: { project_id: @project, id: 1 }
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
+    assert_nil flash[:notice]
   end
 
   def test_update_without_permission
@@ -50,9 +56,10 @@ class IssueTemplatesSettingsControllerTest < Redmine::ControllerTest
     post :edit, params: { project_id: @project,
                           settings: { enabled: '1', help_message: 'Hoo', inherit_templates: true },
                           setting_id: 1 }
-    assert_response :redirect
-    assert_redirected_to controller: 'issue_templates_settings',
-                         action: 'index', project_id: @project
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
+    assert_equal 'Successful update.', flash[:notice]
+    setting = IssueTemplateSetting.find_by(project_id: 1)
+    assert_equal ['Hoo', true], [setting.help_message, setting.inherit_templates]
   end
 
   def test_preview_template_setting
@@ -68,8 +75,7 @@ class IssueTemplatesSettingsControllerTest < Redmine::ControllerTest
     post :edit, params: { project_id: @project,
                           settings: { enabled: '1', help_message: 'Hoo', inherit_templates: true },
                           setting_id: 1 }
-    assert_response :redirect
-    assert_redirected_to controller: 'issue_templates_settings',
-                         action: 'index', project_id: @project
+    assert_redirected_to '/projects/ecookbook/settings/issue_templates'
+    assert_equal 'Hoo', IssueTemplateSetting.find_by(project_id: 1).help_message
   end
 end

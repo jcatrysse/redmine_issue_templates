@@ -3,16 +3,19 @@
 # noinspection RubocopInspection
 class IssueTemplatesSettingsController < ApplicationController
   before_action :find_project, :find_user
-  before_action :authorize, :find_issue_templates_setting, except: %i[preview]
+  before_action :authorize, except: %i[preview]
 
-  def index; end
+  # The settings are on the project settings tab.
+  def index
+    redirect_to settings_tab_path
+  end
 
   def edit
-    return if params[:settings].blank?
-
-    update_template_setting
-    flash[:notice] = l(:notice_successful_update)
-    redirect_to action: 'index', project_id: @project
+    if params[:settings].present?
+      update_template_setting
+      flash[:notice] = l(:notice_successful_update)
+    end
+    redirect_to settings_tab_path
   end
 
   def preview
@@ -20,11 +23,11 @@ class IssueTemplatesSettingsController < ApplicationController
     render partial: 'common/preview'
   end
 
-  def menu_items
-    { issue_templates_settings: { default: :issue_templates, actions: {} } }
-  end
-
   private
+
+  def settings_tab_path
+    settings_project_path(@project, tab: IssueTemplatesSettingsTabHelper::TAB_NAME)
+  end
 
   def find_user
     @user = User.current
@@ -34,10 +37,6 @@ class IssueTemplatesSettingsController < ApplicationController
     @project = Project.find(params[:project_id])
   rescue ActiveRecord::RecordNotFound
     render_404
-  end
-
-  def find_issue_templates_setting
-    @issue_templates_setting = IssueTemplateSetting.find_or_create(@project.id)
   end
 
   def update_template_setting

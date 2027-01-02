@@ -36,7 +36,8 @@ class LayoutTest < Redmine::IntegrationTest
     assert_response :success
   end
 
-  # The project menu leads to the templates, and each of their pages to both lists
+  # The templates are managed on the project settings tab, not through the project menu or the
+  # sidebar; the read-only lists of a reader lead to each other.
   def test_sidebar_of_the_issues_does_not_repeat_the_template_links
     Project.find('ecookbook').enabled_modules.create!(name: 'issue_templates')
     log_user('admin', 'admin')
@@ -45,12 +46,19 @@ class LayoutTest < Redmine::IntegrationTest
       assert_response :success
       assert_select '#sidebar'
       assert_select '#sidebar a[href*="_templates"]', 0, path
-      assert_select '#main-menu a.issue-templates[href="/projects/ecookbook/issue_templates"]'
+      assert_select '#main-menu a[href*="_templates"]', 0, path
+      assert_select '#main-menu a.settings[href="/projects/ecookbook/settings"]'
     end
+
+    reset!
+    Role.find(1).add_permission!(:show_issue_templates)
+    log_user('jsmith', 'jsmith')
     get '/projects/ecookbook/issue_templates'
+    assert_response :success
     %w[issue_templates note_templates].each do |list|
       assert_select %(#content .template_links a[href="/projects/ecookbook/#{list}"])
     end
+    assert_select 'a.icon-template svg.icon-svg use[href*="#icon--list"]'
   end
 
   # Redmine 7: icons from the SVG sprite, no legacy raster stylesheet (decision of 2026-10-07)
@@ -69,11 +77,13 @@ class LayoutTest < Redmine::IntegrationTest
     get '/global_issue_templates/new'
     assert_select '#global_issue_template_project_ids a.collapsible.icon-collapsed svg.icon-svg use[href*="#icon--angle-right"]'
 
-    get '/projects/ecookbook/issue_templates'
+    get '/projects/ecookbook/settings/issue_templates'
     assert_response :success
     assert_select 'link[href*="legacy-icons-compat"]', 0
     assert_select 'h3.template_tracker svg.icon-svg use[href*="#icon--issue"]'
-    assert_select 'a.icon-template svg.icon-svg use[href*="#icon--list"]'
+    assert_select '#tab-content-issue_templates a.icon-add svg.icon-svg use[href*="#icon--add"]'
+    assert_select '#issue_templates_list a.icon-edit svg.icon-svg use[href*="#icon--edit"]'
+    assert_select '#issue_templates_list a.icon-del svg.icon-svg use[href*="#icon--del"]'
     assert_select 'a.template_tooltip svg.icon-svg use[href*="#icon--zoom-in"]'
 
     get '/projects/ecookbook/issues/new'
@@ -109,7 +119,8 @@ class LayoutTest < Redmine::IntegrationTest
 
     pages = { '/projects/ecookbook/issues' => 0, '/issues' => 0, '/projects/ecookbook' => 0,
               '/projects/ecookbook/issues/new' => 1, '/issues/1' => 1, '/projects/ecookbook/settings' => 1,
-              '/projects/ecookbook/issue_templates' => 1, '/global_issue_templates' => 1 }
+              '/projects/ecookbook/settings/issue_templates' => 1, '/projects/ecookbook/issue_templates/1' => 1,
+              '/global_issue_templates' => 1 }
     pages.each do |page, count|
       get page
       assert_response :success
@@ -144,11 +155,12 @@ class LayoutTest < Redmine::IntegrationTest
       assert_select "a[href^='#{link}']", { count: 0 }, page
     end
 
+    # an administrator manages them on the settings tab
     reset!
     log_user('admin', 'admin')
-    pages.each do |page, link|
-      get page
-      assert_select "td.template_title a[href^='#{link}']", { minimum: 1 }, page
+    get '/projects/ecookbook/settings/issue_templates'
+    pages.each_value do |link|
+      assert_select "td.template_title a[href^='#{link}']", { minimum: 1 }, link
     end
   end
 end

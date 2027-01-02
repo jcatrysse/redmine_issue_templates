@@ -18,17 +18,10 @@
                             method: 'delete', class: 'icon icon-del template-disabled-link',
                             disabled: issue_template.enabled?
                             %>
-  <%= link_to(sprite_icon('list', l(:label_list_templates)),
-              { controller: 'issue_templates',
-                action: 'index',
-                project_id: project }, class: 'icon icon-template') %>
 </div>
 
-<h2 class='issue_template'>
-  <%= l(:issue_templates) %>: #<%= issue_template.id %> <%= issue_template.title %>
-  <%= avatar(issue_template.author, size: '24') %>
-</h2>
-<% html_title(issue_template.title, l(:issue_templates)) %>
+<%= template_page_title(project, issue_template.title_in_database,
+                        l(:issue_templates), project_issue_templates_path(project)) %>
 
 <%= render partial: 'common/nodata', locals: { trackers: project.trackers } %>
 <% if authorize_for('issue_templates', 'update') %>
@@ -42,8 +35,7 @@
                               custom_fields: custom_fields, builtin_fields_enable: builtin_fields_enable } %>
         <div id='preview' class='wiki'></div>
         <%= submit_tag l(:button_save) %>
-        <%= link_to l(:button_cancel), { action: 'index' },
-                      onclick: 'Element.hide("edit-issue_template"); return false;' %>
+        <%= link_to l(:button_cancel), template_list_path(project, project_issue_templates_path(project)) %>
     <% end %>
     <hr/>
   </div>
@@ -108,4 +100,3 @@
 
 </div>
 <% end %>
-<%= render partial: 'common/template_links' %>
