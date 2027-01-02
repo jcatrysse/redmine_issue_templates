@@ -221,14 +221,14 @@ a.icon.icon-del[disabled=disabled] {
     #orphaned_templates>table>tbody>tr>td.hideable:not(:nth-child(2)) {
         display: none;
     }
-    #content>div.template_box>table>thead>tr>th.hideable:not(:nth-child(2)) {
+    #content div.template_box>table>thead>tr>th.hideable:not(:nth-child(2)) {
         display: none;
     }
-    #content>div.template_box>table>tbody>tr>td.hideable:not(:nth-child(2)) {
+    #content div.template_box>table>tbody>tr>td.hideable:not(:nth-child(2)) {
         display: none;
     }
-    #content>div.template_box>table>thead>tr>th,
-    #content>div.template_box>table>tbody>tr>td.template_title {
+    #content div.template_box>table>thead>tr>th,
+    #content div.template_box>table>tbody>tr>td.template_title {
         white-space: normal;
     }
     div.template_links {
